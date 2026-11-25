@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { OtherProjectsClient } from "@/app/projects/other/client";
+import { OtherProjectsClient } from "@/app/(site)/projects/other/client";
 
 export const metadata: Metadata = {
   title: "Inne projekty koła",

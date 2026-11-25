@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import { FadeIn } from "@/app/contact/motion";
+import { FadeIn } from "@/app/(site)/contact/motion";
 
 export function SectionHeading({
   title,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TeamPageClient } from "@/app/team/client";
+import { TeamPageClient } from "@/app/(site)/team/client";
 import { getTeamMembers } from "@/lib/api/team";
 
 export const metadata: Metadata = {

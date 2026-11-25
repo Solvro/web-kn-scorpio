@@ -8,7 +8,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
-import { NewsCard } from "@/app/news/news-card";
+import { NewsCard } from "@/app/(site)/news/news-card";
 import { FullBleedSection } from "@/components/full-bleed-section";
 import { HighlightedText } from "@/components/highlighted-text";
 import { Reveal } from "@/components/reveal";

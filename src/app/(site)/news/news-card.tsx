@@ -105,7 +105,7 @@ export function NewsCard({
 }) {
   return (
     <Link
-      href={`/news/${item.slug}`}
+      href={`/src/app/(site)/news/${item.slug}`}
       className={cn(
         "group flex h-full flex-col gap-5 rounded-lg outline-offset-4",
         wide && "md:grid md:grid-cols-2 md:items-center md:gap-8",

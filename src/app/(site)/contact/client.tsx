@@ -6,10 +6,14 @@ import {
   UserIcon,
 } from "lucide-react";
 
-import { ContactForm } from "@/app/contact/contact-form";
-import { ManagementTeam } from "@/app/contact/management-team";
-import { MapSection } from "@/app/contact/map-section";
-import { FadeIn, LineReveal, MotionProvider } from "@/app/contact/motion";
+import { ContactForm } from "@/app/(site)/contact/contact-form";
+import { ManagementTeam } from "@/app/(site)/contact/management-team";
+import { MapSection } from "@/app/(site)/contact/map-section";
+import {
+  FadeIn,
+  LineReveal,
+  MotionProvider,
+} from "@/app/(site)/contact/motion";
 import {
   Card,
   CardAction,

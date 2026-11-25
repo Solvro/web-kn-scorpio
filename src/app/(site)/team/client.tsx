@@ -21,7 +21,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { TeamMember } from "@/app/team/team-member";
+import { TeamMember } from "@/app/(site)/team/team-member";
 import type { TeamGroup, TeamMemberData } from "@/lib/api/team";
 import { cn } from "@/lib/utils";
 

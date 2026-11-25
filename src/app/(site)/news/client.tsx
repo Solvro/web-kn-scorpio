@@ -40,7 +40,7 @@ function groupByYear(items: NewsItem[]): YearGroup[] {
 function FeaturedNews({ item }: { item: NewsItem }) {
   return (
     <Link
-      href={`/news/${item.slug}`}
+      href={`/src/app/(site)/news/${item.slug}`}
       className="group grid grid-cols-1 gap-6 rounded-lg outline-offset-4 lg:grid-cols-12 lg:items-end lg:gap-10"
     >
       <NewsCover

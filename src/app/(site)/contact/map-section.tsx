@@ -1,7 +1,7 @@
 import { MapPinIcon, WrenchIcon } from "lucide-react";
 
-import { FadeIn } from "@/app/contact/motion";
-import { SectionHeading } from "@/app/contact/section-heading";
+import { FadeIn } from "@/app/(site)/contact/motion";
+import { SectionHeading } from "@/app/(site)/contact/section-heading";
 import {
   Card,
   CardDescription,

@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-import { FadeIn } from "@/app/contact/motion";
-import { SectionHeading } from "@/app/contact/section-heading";
+import { FadeIn } from "@/app/(site)/contact/motion";
+import { SectionHeading } from "@/app/(site)/contact/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { getAcademicAdvisors } from "@/lib/api/academic-advisors";

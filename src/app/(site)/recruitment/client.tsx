@@ -1,10 +1,10 @@
 "use client";
 
-import { Benefits } from "@/app/recruitment/benefits";
-import { ClosingBand } from "@/app/recruitment/closing-band";
-import { DepartmentExplorer } from "@/app/recruitment/department-explorer";
-import { JoinSteps } from "@/app/recruitment/join-steps";
-import { RecruitmentHero } from "@/app/recruitment/recruitment-hero";
+import { Benefits } from "@/app/(site)/recruitment/benefits";
+import { ClosingBand } from "@/app/(site)/recruitment/closing-band";
+import { DepartmentExplorer } from "@/app/(site)/recruitment/department-explorer";
+import { JoinSteps } from "@/app/(site)/recruitment/join-steps";
+import { RecruitmentHero } from "@/app/(site)/recruitment/recruitment-hero";
 import { useRecruitmentStatus } from "@/hooks/use-recruitment-status";
 import type { Division } from "@/lib/api/divisions";
 import type { RecruitmentBenefit } from "@/lib/api/recruitment-benefits";

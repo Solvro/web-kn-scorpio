@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ProjectClient } from "@/app/projects/[slug]/client";
+import { ProjectClient } from "@/app/(site)/projects/[slug]/client";
 import { getProject, getProjectSlugs } from "@/lib/api/projects/api";
 import { RESERVED_SLUGS } from "@/lib/api/projects/types";
 

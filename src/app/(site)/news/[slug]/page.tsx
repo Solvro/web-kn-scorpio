@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { NewsCard, NewsCover, NewsMeta } from "@/app/news/news-card";
+import { NewsCard, NewsCover, NewsMeta } from "@/app/(site)/news/news-card";
 import { getNews, getNewsArticle } from "@/lib/api/news";
 
 // Static, re-rendered at most every 5 minutes; articles added later render on first visit.

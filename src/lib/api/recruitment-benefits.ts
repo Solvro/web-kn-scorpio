@@ -2,7 +2,8 @@ import { readItems } from "@directus/sdk";
 
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 interface RecruitmentBenefitRecord {
   id: number;
@@ -20,22 +21,23 @@ export interface RecruitmentBenefit {
 }
 
 export async function getRecruitmentBenefits(): Promise<RecruitmentBenefit[]> {
-  try {
-    const records = (await directus.request(
-      readItems("recruitment_benefits", {
-        fields: ["id", "title", "text", "image_alt", ...fileFields("image")],
-        sort: ["sort"],
-      }),
-    )) as RecruitmentBenefitRecord[];
+  return directusQuery(
+    "recruitment_benefits",
+    async () => {
+      const records = (await directus.request(
+        readItems("recruitment_benefits", {
+          fields: ["id", "title", "text", "image_alt", ...fileFields("image")],
+          sort: ["sort"],
+        }),
+      )) as RecruitmentBenefitRecord[];
 
-    return records.flatMap((record) => {
-      const image = toCmsImage(record.image, record.image_alt);
-      return image == null
-        ? []
-        : [{ id: record.id, title: record.title, text: record.text, image }];
-    });
-  } catch (error) {
-    logDirectusError("recruitment_benefits", error);
-    return [];
-  }
+      return records.flatMap((record) => {
+        const image = toCmsImage(record.image, record.image_alt);
+        return image == null
+          ? []
+          : [{ id: record.id, title: record.title, text: record.text, image }];
+      });
+    },
+    [],
+  );
 }

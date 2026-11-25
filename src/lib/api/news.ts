@@ -3,7 +3,8 @@ import { readItems } from "@directus/sdk";
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery, directusQueryOrThrow } from "@/lib/directus-query";
 import { isNewsCategory } from "@/lib/news";
 import type { NewsCategory } from "@/lib/news";
 
@@ -80,19 +81,20 @@ function parseBody(body: string | null): NewsBlock[] {
 const NEWS_SORT = ["-published_at", "sort"];
 
 export async function getNews(limit?: number): Promise<NewsItem[]> {
-  try {
-    const records = (await directus.request(
-      readItems("news", {
-        fields: LIST_FIELDS,
-        sort: NEWS_SORT,
-        limit: limit ?? -1,
-      }),
-    )) as NewsRecord[];
-    return records.map((record) => toNewsItem(record));
-  } catch (error) {
-    logDirectusError("news", error);
-    return [];
-  }
+  return directusQuery(
+    "news",
+    async () => {
+      const records = (await directus.request(
+        readItems("news", {
+          fields: LIST_FIELDS,
+          sort: NEWS_SORT,
+          limit: limit ?? -1,
+        }),
+      )) as NewsRecord[];
+      return records.map((record) => toNewsItem(record));
+    },
+    [],
+  );
 }
 
 /**
@@ -102,19 +104,17 @@ export async function getNews(limit?: number): Promise<NewsItem[]> {
 export async function getNewsArticle(
   slug: string,
 ): Promise<NewsArticle | null> {
-  let records: (NewsRecord & { body: string | null })[];
-  try {
-    records = (await directus.request(
-      readItems("news", {
-        fields: [...LIST_FIELDS, "body"],
-        filter: { slug: { _eq: slug } },
-        limit: 1,
-      }),
-    )) as (NewsRecord & { body: string | null })[];
-  } catch (error) {
-    logDirectusError("news", error);
-    throw error;
-  }
+  const records = await directusQueryOrThrow(
+    "news",
+    async () =>
+      (await directus.request(
+        readItems("news", {
+          fields: [...LIST_FIELDS, "body"],
+          filter: { slug: { _eq: slug } },
+          limit: 1,
+        }),
+      )) as (NewsRecord & { body: string | null })[],
+  );
   const record = records.at(0);
   if (record == null) {
     return null;

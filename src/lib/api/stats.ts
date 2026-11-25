@@ -1,6 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface Stat {
   id: number;
@@ -9,12 +10,16 @@ export interface Stat {
 }
 
 export async function getStats(): Promise<Stat[]> {
-  try {
-    return (await directus.request(
-      readItems("stats", { fields: ["id", "value", "label"], sort: ["sort"] }),
-    )) as Stat[];
-  } catch (error) {
-    logDirectusError("stats", error);
-    return [];
-  }
+  return directusQuery(
+    "stats",
+    async () => {
+      return (await directus.request(
+        readItems("stats", {
+          fields: ["id", "value", "label"],
+          sort: ["sort"],
+        }),
+      )) as Stat[];
+    },
+    [],
+  );
 }

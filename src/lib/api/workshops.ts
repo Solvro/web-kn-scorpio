@@ -1,6 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface Workshop {
   id: string;
@@ -10,14 +11,15 @@ export interface Workshop {
 }
 
 export async function getWorkshops() {
-  try {
-    return (await directus.request(
-      readItems("workshops", {
-        fields: ["id", "city", "location", "street"],
-      }),
-    )) as Workshop[];
-  } catch (error) {
-    logDirectusError("workshops", error);
-    return [];
-  }
+  return directusQuery(
+    "workshops",
+    async () => {
+      return (await directus.request(
+        readItems("workshops", {
+          fields: ["id", "city", "location", "street"],
+        }),
+      )) as Workshop[];
+    },
+    [],
+  );
 }

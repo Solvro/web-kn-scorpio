@@ -2,7 +2,8 @@ import { readItems } from "@directus/sdk";
 
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 interface ProjectRecord {
   id: number;
@@ -24,32 +25,33 @@ export interface Project {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  try {
-    const records = (await directus.request(
-      readItems("projects", {
-        fields: [
-          "id",
-          "slug",
-          "name",
-          "tagline",
-          "description",
-          "image_alt",
-          ...fileFields("image"),
-        ],
-        sort: ["sort"],
-      }),
-    )) as ProjectRecord[];
+  return directusQuery(
+    "projects",
+    async () => {
+      const records = (await directus.request(
+        readItems("projects", {
+          fields: [
+            "id",
+            "slug",
+            "name",
+            "tagline",
+            "description",
+            "image_alt",
+            ...fileFields("image"),
+          ],
+          sort: ["sort"],
+        }),
+      )) as ProjectRecord[];
 
-    return records.map((record) => ({
-      id: record.id,
-      slug: record.slug,
-      name: record.name,
-      tagline: record.tagline,
-      description: record.description,
-      image: toCmsImage(record.image, record.image_alt ?? record.name),
-    }));
-  } catch (error) {
-    logDirectusError("projects", error);
-    return [];
-  }
+      return records.map((record) => ({
+        id: record.id,
+        slug: record.slug,
+        name: record.name,
+        tagline: record.tagline,
+        description: record.description,
+        image: toCmsImage(record.image, record.image_alt ?? record.name),
+      }));
+    },
+    [],
+  );
 }

@@ -3,7 +3,8 @@ import { readItems, readSingleton } from "@directus/sdk";
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 import { directusUrl } from "@/lib/directus-url";
 
 export type PartnerTier = "main" | "partner" | "supporter";
@@ -34,43 +35,44 @@ function isTier(value: string | null): value is PartnerTier {
 
 /** Partners with a logo, in CMS order. */
 export async function getPartners(): Promise<Partner[]> {
-  try {
-    const records = (await directus.request(
-      readItems("partners", {
-        fields: [
-          "id",
-          "name",
-          "tier",
-          "url",
-          "description",
-          ...fileFields("logo"),
-        ],
-        sort: ["sort"],
-        limit: -1,
-      }),
-    )) as PartnerRecord[];
+  return directusQuery(
+    "partners",
+    async () => {
+      const records = (await directus.request(
+        readItems("partners", {
+          fields: [
+            "id",
+            "name",
+            "tier",
+            "url",
+            "description",
+            ...fileFields("logo"),
+          ],
+          sort: ["sort"],
+          limit: -1,
+        }),
+      )) as PartnerRecord[];
 
-    const partners: Partner[] = [];
-    for (const record of records) {
-      const name = cleanText(record.name);
-      const logo = toCmsImage(record.logo, name);
-      if (name == null || logo == null) {
-        continue;
+      const partners: Partner[] = [];
+      for (const record of records) {
+        const name = cleanText(record.name);
+        const logo = toCmsImage(record.logo, name);
+        if (name == null || logo == null) {
+          continue;
+        }
+        partners.push({
+          id: record.id,
+          name,
+          tier: isTier(record.tier) ? record.tier : "partner",
+          url: cleanText(record.url),
+          description: cleanText(record.description),
+          logo,
+        });
       }
-      partners.push({
-        id: record.id,
-        name,
-        tier: isTier(record.tier) ? record.tier : "partner",
-        url: cleanText(record.url),
-        description: cleanText(record.description),
-        logo,
-      });
-    }
-    return partners;
-  } catch (error) {
-    logDirectusError("partners", error);
-    return [];
-  }
+      return partners;
+    },
+    [],
+  );
 }
 
 interface PartnersPageRecord {
@@ -109,43 +111,44 @@ function offerSizeLabel(file: NonNullable<PartnersPageRecord["offer_file"]>) {
 }
 
 export async function getPartnersPage(): Promise<PartnersPageContent | null> {
-  try {
-    const page = (await directus.request(
-      readSingleton("partners_page", {
-        fields: [
-          "*",
-          ...fileFields("hero_image"),
-          "offer_file.id",
-          "offer_file.filesize",
-          "offer_file.type",
-        ],
-      }),
-    )) as PartnersPageRecord | null;
-    const heroTitle = cleanText(page?.hero_title);
-    if (page == null || heroTitle == null) {
-      return null;
-    }
-    return {
-      hero: {
-        title: heroTitle,
-        intro: cleanText(page.intro),
-        image: toCmsImage(page.hero_image, cleanText(page.hero_image_alt)),
-      },
-      pitch: {
-        title: cleanText(page.pitch_title),
-        text: cleanText(page.pitch_text),
-      },
-      offer:
-        page.offer_file == null
-          ? null
-          : {
-              url: `${directusUrl}/assets/${page.offer_file.id}?download`,
-              sizeLabel: offerSizeLabel(page.offer_file),
-            },
-      contactEmail: cleanText(page.contact_email),
-    };
-  } catch (error) {
-    logDirectusError("partners_page", error);
-    return null;
-  }
+  return directusQuery(
+    "partners_page",
+    async () => {
+      const page = (await directus.request(
+        readSingleton("partners_page", {
+          fields: [
+            "*",
+            ...fileFields("hero_image"),
+            "offer_file.id",
+            "offer_file.filesize",
+            "offer_file.type",
+          ],
+        }),
+      )) as PartnersPageRecord | null;
+      const heroTitle = cleanText(page?.hero_title);
+      if (page == null || heroTitle == null) {
+        return null;
+      }
+      return {
+        hero: {
+          title: heroTitle,
+          intro: cleanText(page.intro),
+          image: toCmsImage(page.hero_image, cleanText(page.hero_image_alt)),
+        },
+        pitch: {
+          title: cleanText(page.pitch_title),
+          text: cleanText(page.pitch_text),
+        },
+        offer:
+          page.offer_file == null
+            ? null
+            : {
+                url: `${directusUrl}/assets/${page.offer_file.id}?download`,
+                sizeLabel: offerSizeLabel(page.offer_file),
+              },
+        contactEmail: cleanText(page.contact_email),
+      };
+    },
+    null,
+  );
 }

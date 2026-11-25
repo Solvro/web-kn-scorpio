@@ -1,10 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import {
-  directus,
-  getDirectusAssetUrl,
-  logDirectusError,
-} from "@/lib/directus";
+import { directus, getDirectusAssetUrl } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface AcademicAdvisor {
   id: string;
@@ -16,19 +13,20 @@ export interface AcademicAdvisor {
 }
 
 export async function getAcademicAdvisors() {
-  try {
-    const data = (await directus.request(
-      readItems("academic_advisors", {
-        fields: ["id", "name", "email", "phone", "web", "avatar"],
-      }),
-    )) as AcademicAdvisor[];
+  return directusQuery(
+    "academic_advisors",
+    async () => {
+      const data = (await directus.request(
+        readItems("academic_advisors", {
+          fields: ["id", "name", "email", "phone", "web", "avatar"],
+        }),
+      )) as AcademicAdvisor[];
 
-    return data.map((member) => ({
-      ...member,
-      avatar: getDirectusAssetUrl(member.avatar),
-    }));
-  } catch (error) {
-    logDirectusError("academic_advisors", error);
-    return [];
-  }
+      return data.map((member) => ({
+        ...member,
+        avatar: getDirectusAssetUrl(member.avatar),
+      }));
+    },
+    [],
+  );
 }

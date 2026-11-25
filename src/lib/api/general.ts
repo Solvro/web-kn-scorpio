@@ -1,6 +1,7 @@
 import { readSingleton } from "@directus/sdk";
 
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface General {
   id: string;
@@ -27,24 +28,26 @@ const GENERAL_INFO_FALLBACK: General = {
 };
 
 export async function getGeneralInfo(): Promise<General> {
-  try {
-    return (await directus.request(
-      readSingleton("general", {
-        fields: [
-          "id",
-          "location_department",
-          "location_street",
-          "location_city",
-          "contact_email",
-          "social_fb",
-          "social_ig",
-          "social_ln",
-          "social_yt",
-        ],
-      }),
-    )) as General;
-  } catch (error) {
-    logDirectusError("general", error);
-    return GENERAL_INFO_FALLBACK;
-  }
+  return directusQuery(
+    "general",
+    async () => {
+      return (await directus.request(
+        readSingleton("general", {
+          fields: [
+            "id",
+            "location_department",
+            "location_street",
+            "location_city",
+            "contact_email",
+            "social_fb",
+            "social_ig",
+            "social_ln",
+            "social_yt",
+          ],
+        }),
+      )) as General;
+    },
+    GENERAL_INFO_FALLBACK,
+    { critical: false },
+  );
 }

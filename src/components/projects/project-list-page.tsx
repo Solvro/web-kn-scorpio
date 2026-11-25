@@ -33,7 +33,7 @@ export function ProjectsListPage({
           {projects.map((p) => (
             <li key={p.slug}>
               <Link
-                href={`/projects/${p.slug}` as Route}
+                href={`/src/app/(site)/projects/${p.slug}` as Route}
                 className="hover:text-primary underline-offset-4 hover:underline"
               >
                 {p.title} ({p.year})

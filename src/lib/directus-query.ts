@@ -15,7 +15,7 @@ export class BackendUnavailableError extends Error {
  */
 function isBackendDown(error: unknown): boolean {
   if (typeof error === "object" && error !== null && "response" in error) {
-    const { response } = error as { response: unknown };
+    const { response } = error;
     if (response instanceof Response) {
       return response.status >= 500;
     }

@@ -31,6 +31,13 @@ export function ProjectsSection({
     return null;
   }
 
+  // Tiles put text over a cropped photo; a logo would be cut off, so it gets the orange tile.
+  const tiles = projects
+    .slice(0, SPANS.length)
+    .map((project) =>
+      project.imageFit === "contain" ? { ...project, image: null } : project,
+    );
+
   return (
     <FullBleedSection className="py-24 lg:py-32">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
@@ -60,7 +67,7 @@ export function ProjectsSection({
         </Reveal>
 
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-6 md:grid-rows-[340px_340px]">
-          {projects.slice(0, SPANS.length).map((project, index) => (
+          {tiles.map((project, index) => (
             <Reveal
               key={project.id}
               delay={index * 90}

@@ -23,15 +23,24 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getContactDepartments } from "@/lib/api/contact-departments";
+import { getGeneralInfo } from "@/lib/api/general";
+import { cleanText } from "@/lib/api/text";
 
 const CARD_HOVER =
   "transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export async function ContactPageClient() {
-  const contactDepartments = await getContactDepartments();
+  const [contactDepartments, general] = await Promise.all([
+    getContactDepartments(),
+    getGeneralInfo(),
+  ]);
+  // The form sends through the visitor's mail app, so it needs the club's address.
+  const contactEmail = cleanText(general.contact_email);
 
   const shortcuts = [
-    { href: "#formularz", label: "Napisz do nas" },
+    ...(contactEmail == null
+      ? []
+      : [{ href: "#formularz", label: "Napisz do nas" }]),
     ...(contactDepartments.length > 0
       ? [{ href: "#kontakt", label: "Dedykowany kontakt" }]
       : []),
@@ -166,14 +175,16 @@ export async function ContactPageClient() {
             </div>
 
             {/* Form follows the reader while the left column scrolls */}
-            <div
-              id="formularz"
-              className="scroll-mt-24 lg:sticky lg:top-24 lg:col-span-7"
-            >
-              <FadeIn delay={0.1}>
-                <ContactForm />
-              </FadeIn>
-            </div>
+            {contactEmail == null ? null : (
+              <div
+                id="formularz"
+                className="scroll-mt-24 lg:sticky lg:top-24 lg:col-span-7"
+              >
+                <FadeIn delay={0.1}>
+                  <ContactForm email={contactEmail} />
+                </FadeIn>
+              </div>
+            )}
           </div>
 
           <ManagementTeam />

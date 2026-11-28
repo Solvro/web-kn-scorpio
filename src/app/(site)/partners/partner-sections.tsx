@@ -304,22 +304,25 @@ export function Supporters({ partners }: { partners: Partner[] }) {
   );
 }
 
-/** One continuous band behind all three tiers, with warm gradient glows. */
+/**
+ * One continuous band behind all three tiers, with warm glows.
+ * - The glows are radial gradients, not blurred circles: a blur filter on layers
+ *   this large is painted in GPU tiles, and while the stickers animate those
+ *   tiles redraw unevenly and show up as rectangular patches.
+ * - Only the glow layer clips. The band itself stays overflow-visible (and above
+ *   the next section), so a sticker's hover card in the last row isn't cut off.
+ */
 export function PartnerBand({ children }: { children: React.ReactNode }) {
   return (
-    <FullBleedSection className="border-border from-background via-card to-background border-y bg-linear-to-b py-8 lg:py-12">
+    <FullBleedSection className="border-border from-background via-card to-background relative z-10 overflow-visible border-y bg-linear-to-b py-8 lg:py-12">
       <div
         aria-hidden
-        className="bg-primary/20 absolute -top-40 -right-40 size-[700px] rounded-full blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="bg-primary/10 absolute top-1/2 -left-72 size-[800px] rounded-full blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="bg-secondary/60 absolute -right-60 -bottom-40 size-[700px] rounded-full blur-3xl"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute -top-80 -right-80 size-[1100px] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_20%,transparent),transparent)]" />
+        <div className="absolute top-1/2 -left-[28rem] size-[1200px] -translate-y-1/4 bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_10%,transparent),transparent)]" />
+        <div className="absolute -right-96 -bottom-80 size-[1100px] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--secondary)_60%,transparent),transparent)]" />
+      </div>
       <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 py-12 sm:px-6 lg:gap-32 lg:py-16">
         {children}
       </div>

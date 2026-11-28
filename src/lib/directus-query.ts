@@ -1,3 +1,5 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+
 import { logDirectusError } from "@/lib/directus";
 
 /** Thrown when Directus cannot be reached or answers with a server error (5xx). */
@@ -30,9 +32,19 @@ function isBackendDown(error: unknown): boolean {
 }
 
 /**
+ * True while `next build` prerenders pages. CI builds without a CMS, so pages are
+ * built from fallbacks there and filled in by `revalidate` once the site runs.
+ */
+function isBuildPhase(): boolean {
+  return process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
+}
+
+/**
  * Wraps a Directus request.
  * - Backend down  -> throws BackendUnavailableError, so app/error.tsx shows the "site unavailable" screen.
  * - Other errors  -> logged, `fallback` returned (same behaviour as before).
+ * - During `next build` a down backend is treated like other errors, so the build
+ *   never depends on the CMS being reachable.
  * Pass `{ critical: false }` for optional data (e.g. in the navbar) that must never take the page down.
  */
 export async function directusQuery<T>(
@@ -45,7 +57,7 @@ export async function directusQuery<T>(
   try {
     return await request();
   } catch (error) {
-    if (critical && isBackendDown(error)) {
+    if (critical && !isBuildPhase() && isBackendDown(error)) {
       throw new BackendUnavailableError(
         `Directus is unavailable (${collection})`,
         { cause: error },

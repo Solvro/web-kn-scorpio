@@ -1,5 +1,7 @@
 # 🚀 KN Scorpio
 
+Website of Koło Naukowe Scorpio, the Wrocław University of Science and Technology student team building Mars rovers.
+
 ## Stack
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)

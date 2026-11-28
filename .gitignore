@@ -47,6 +47,8 @@ next-env.d.ts
 .idea
 
 #cms
-/cms/data.db
+#/cms/data.db
 /cms/node_modules
-/cms/uploads
+# Directus generates resized variants (<id>__<hash>.<ext>) on demand; keep only originals
+/cms/uploads/*__*
+#/cms/uploads

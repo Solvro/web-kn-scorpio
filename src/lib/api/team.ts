@@ -1,10 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import {
-  directus,
-  getDirectusAssetUrl,
-  logDirectusError,
-} from "@/lib/directus";
+import { directus, getDirectusAssetUrl } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export type TeamGroup =
   | "management"
@@ -45,25 +42,26 @@ function toPhoto(fileId: string | null, alt: string): TeamPhoto | null {
 }
 
 export async function getTeamMembers(): Promise<TeamMemberData[]> {
-  try {
-    const items = (await directus.request(
-      readItems("team_members", {
-        fields: ["id", "name", "role", "group", "photo", "photo_hover"],
-        filter: { status: { _eq: "published" } },
-        limit: -1,
-      }),
-    )) as DirectusTeamMember[];
+  return directusQuery(
+    "team",
+    async () => {
+      const items = (await directus.request(
+        readItems("team_members", {
+          fields: ["id", "name", "role", "group", "photo", "photo_hover"],
+          filter: { status: { _eq: "published" } },
+          limit: -1,
+        }),
+      )) as DirectusTeamMember[];
 
-    return items.map((member) => ({
-      id: String(member.id),
-      name: member.name,
-      role: member.role,
-      group: member.group,
-      photo: toPhoto(member.photo, member.name),
-      photo_hover: toPhoto(member.photo_hover, member.name),
-    }));
-  } catch (error) {
-    logDirectusError("team", error);
-    return [];
-  }
+      return items.map((member) => ({
+        id: String(member.id),
+        name: member.name,
+        role: member.role,
+        group: member.group,
+        photo: toPhoto(member.photo, member.name),
+        photo_hover: toPhoto(member.photo_hover, member.name),
+      }));
+    },
+    [],
+  );
 }

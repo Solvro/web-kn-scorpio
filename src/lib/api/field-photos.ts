@@ -2,7 +2,8 @@ import { readItems } from "@directus/sdk";
 
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 interface FieldPhotoRecord {
   id: number;
@@ -18,22 +19,23 @@ export interface FieldPhoto {
 }
 
 export async function getFieldPhotos(): Promise<FieldPhoto[]> {
-  try {
-    const records = (await directus.request(
-      readItems("field_photos", {
-        fields: ["id", "caption", "alt", ...fileFields("image")],
-        sort: ["sort"],
-      }),
-    )) as FieldPhotoRecord[];
+  return directusQuery(
+    "field_photos",
+    async () => {
+      const records = (await directus.request(
+        readItems("field_photos", {
+          fields: ["id", "caption", "alt", ...fileFields("image")],
+          sort: ["sort"],
+        }),
+      )) as FieldPhotoRecord[];
 
-    return records.flatMap((record) => {
-      const image = toCmsImage(record.image, record.alt);
-      return image == null
-        ? []
-        : [{ id: record.id, caption: record.caption, image }];
-    });
-  } catch (error) {
-    logDirectusError("field_photos", error);
-    return [];
-  }
+      return records.flatMap((record) => {
+        const image = toCmsImage(record.image, record.alt);
+        return image == null
+          ? []
+          : [{ id: record.id, caption: record.caption, image }];
+      });
+    },
+    [],
+  );
 }

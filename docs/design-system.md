@@ -147,10 +147,12 @@ Primitives in `src/components/ui` (shadcn on Base UI, owned code): `Button`, `Ba
 
 Local adjustments to note:
 
+- Navbar "Projekty" menu (`navbar/nav-projects.tsx`): two columns on the popover. Left, the current rovers as rows with their cut-out on the warm glow, name and highlight; right, on a `bg-card` tint, "Inne projekty" and "Archiwum łazików" with counts from the CMS, and "Wszystkie projekty" in orange at the bottom. The layout fetches the data (`getNavProjects`); the mobile menu lists the same links (`projectsMenuLinks`).
+
 - `DialogContent` accepts `overlayClassName` (added for the photo modal's stronger backdrop).
 - `Marquee` pauses under `prefers-reduced-motion` and was edited to pass lint. Loop copies are `aria-hidden`; interactive children call `useIsMarqueeCopy()` and set `tabIndex={-1}` in copies (not `inert`: copies are on screen and must stay clickable).
 
-Site components: `FullBleedSection` (accepts a `ref`), `Reveal`, `FilterChips`, `HighlightedText`, `Navbar`, `Footer`, `Logo`, `ScrollToTop`. Hooks: `useScrollReveal` (scroll reveals), `useCountUp`, `usePrefersReducedMotion` (use instead of Motion's `useReducedMotion`), `useRecruitmentStatus`. In-view detection goes through `useScrollReveal`, which uses Motion's `inView`; don't add another observer hook.
+Site components: `FullBleedSection` (accepts a `ref`), `Reveal`, `SmoothScrollLink` (in-page `#id` link that glides to its target, jumps under reduced motion, moves focus there; give the target `tabIndex={-1}` and a `scroll-mt-*`), `FilterChips`, `HighlightedText`, `Navbar`, `Footer`, `Logo`, `ScrollToTop`. Hooks: `useScrollReveal` (scroll reveals), `useCountUp`, `usePrefersReducedMotion` (use instead of Motion's `useReducedMotion`), `useRecruitmentStatus`. In-view detection goes through `useScrollReveal`, which uses Motion's `inView`; don't add another observer hook.
 
 Buttons:
 
@@ -196,6 +198,16 @@ Each section uses a different layout family; don't repeat one on the same page. 
 3. **Featured results**: sticky stacking cards (md and up; a plain list on phones). Roman place numeral, story, photo or a rover drawing (PNG cut-outs are shown whole on a warm radial glow). `achievements` with `featured`.
 4. **Rover Challenge matrix**: a real `<table>`, competitions in order of first start × years with a result; place badges and distinction counts, sticky first column when it scrolls sideways on phones.
 5. **Archive**: `FilterChips` by series, year groups with a sticky faint year and a two-column list of `PlaceBadge` entries.
+
+### Projects (`src/app/(site)/projects/client.tsx`)
+
+Three sections, each a different layout family, so rovers, projects and the archive read as different kinds of content.
+
+1. **Hero** (`projects-hero.tsx`): full-bleed field photo with scroll parallax (the rover on the desert track), copy and counts bottom-right over a right-hand scrim because the rover stands on the left of the frame, then a "Przejdź do łazika" panel overlapping the photo's bottom edge: one row per current rover (drawing, name, highlight, round arrow button), each gliding to its stage with `SmoothScrollLink`. `projects_page.hero_*`; without a photo it renders as plain text.
+2. **Current rovers** (`current-rovers.tsx`): one large stage per rover, alternating sides. The cut-out floats on a warm glow over its outlined generation mark (same stroke as the home carousel), next to the year, name, highlight, full description and up to four features on hairlines. `rovers` with `category = current`, newest first.
+3. **Other projects** (`other-projects.tsx`): a described index. Sticky left column with the heading and a list of project names (desktop) that glide to their entries, right column with one entry per project: 4:3 photo (orange tile when missing; a logo or graphic, `image_fit = contain`, is shown whole on `bg-plate` here and replaced by the orange tile in the home bento), tagline, name, full description and an optional external link. `projects` (`details`, `link_url`, `link_label`).
+4. **Archive** (`archive-section.tsx`): a compact table-like list on hairlines: drawing, mono year, name and highlight, plus the short description on desktop. `rovers` with `category = archive`, newest first. Each row links to its entry on the archive page, and an outline button "Zobacz archiwum łazików" closes the section.
+5. **Archive page** (`archive/client.tsx`, `/projects/archive`): back link, headline, a row of pill links to each generation (`SmoothScrollLink`), then one ledger row per rover: outlined generation mark and year in a sticky column, the drawing on a glow, then name, highlight, full description (`rovers.details`) and features. `projects_page.archive_page_*`.
 
 ### Partners (`src/app/partners/client.tsx`)
 

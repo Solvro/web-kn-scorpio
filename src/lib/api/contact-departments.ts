@@ -1,6 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface ContactDepartment {
   id: string;
@@ -11,14 +12,15 @@ export interface ContactDepartment {
 }
 
 export async function getContactDepartments() {
-  try {
-    return (await directus.request(
-      readItems("contact_departments", {
-        fields: ["id", "role", "name", "email", "description"],
-      }),
-    )) as ContactDepartment[];
-  } catch (error) {
-    logDirectusError("contact_departments", error);
-    return [];
-  }
+  return directusQuery(
+    "contact_departments",
+    async () => {
+      return (await directus.request(
+        readItems("contact_departments", {
+          fields: ["id", "role", "name", "email", "description"],
+        }),
+      )) as ContactDepartment[];
+    },
+    [],
+  );
 }

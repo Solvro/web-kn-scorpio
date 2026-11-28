@@ -1,10 +1,7 @@
 import { readItems } from "@directus/sdk";
 
-import {
-  directus,
-  getDirectusAssetUrl,
-  logDirectusError,
-} from "@/lib/directus";
+import { directus, getDirectusAssetUrl } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export interface ManagementTeamMember {
   id: string;
@@ -15,19 +12,20 @@ export interface ManagementTeamMember {
 }
 
 export async function getManagementTeam() {
-  try {
-    const data = (await directus.request(
-      readItems("management_team", {
-        fields: ["id", "name", "role", "phone", "avatar"],
-      }),
-    )) as ManagementTeamMember[];
+  return directusQuery(
+    "management_team",
+    async () => {
+      const data = (await directus.request(
+        readItems("management_team", {
+          fields: ["id", "name", "role", "phone", "avatar"],
+        }),
+      )) as ManagementTeamMember[];
 
-    return data.map((member) => ({
-      ...member,
-      avatar: getDirectusAssetUrl(member.avatar),
-    }));
-  } catch (error) {
-    logDirectusError("management_team", error);
-    return [];
-  }
+      return data.map((member) => ({
+        ...member,
+        avatar: getDirectusAssetUrl(member.avatar),
+      }));
+    },
+    [],
+  );
 }

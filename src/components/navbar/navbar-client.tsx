@@ -14,12 +14,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { NavProjectsData } from "@/lib/api/nav-projects";
 
 export function NavbarClient({
   recruitmentAvailable,
+  projects,
 }: {
   /** Hide links to /recruitment when that page would render nothing. */
   recruitmentAvailable: boolean;
+  /** Rovers and counts for the "Projekty" menu, from the CMS. */
+  projects: NavProjectsData;
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -32,6 +36,7 @@ export function NavbarClient({
           <NavLinks
             variant="desktop"
             recruitmentAvailable={recruitmentAvailable}
+            projects={projects}
           />
         </div>
 
@@ -69,6 +74,7 @@ export function NavbarClient({
               <NavLinks
                 variant="mobile"
                 recruitmentAvailable={recruitmentAvailable}
+                projects={projects}
                 onNavigate={() => {
                   setIsOpen(false);
                 }}

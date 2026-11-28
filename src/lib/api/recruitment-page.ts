@@ -3,7 +3,8 @@ import { readSingleton } from "@directus/sdk";
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 interface RecruitmentPageRecord {
   deadline: string | null;
@@ -64,54 +65,55 @@ function requiredValues<
 }
 
 export async function getRecruitmentPage(): Promise<RecruitmentPageContent | null> {
-  try {
-    const page = (await directus.request(
-      readSingleton("recruitment_page", {
-        fields: [
-          "*",
-          ...fileFields("collage_photo_1"),
-          ...fileFields("collage_photo_2"),
-          ...fileFields("collage_photo_3"),
-        ],
-      }),
-    )) as RecruitmentPageRecord | null;
-    const required = requiredValues(page);
-    if (required == null) {
-      return null;
-    }
-    const { deadline, formUrl, contactEmail, heroTitle } = required;
-    const record = required.page;
+  return directusQuery(
+    "recruitment_page",
+    async () => {
+      const page = (await directus.request(
+        readSingleton("recruitment_page", {
+          fields: [
+            "*",
+            ...fileFields("collage_photo_1"),
+            ...fileFields("collage_photo_2"),
+            ...fileFields("collage_photo_3"),
+          ],
+        }),
+      )) as RecruitmentPageRecord | null;
+      const required = requiredValues(page);
+      if (required == null) {
+        return null;
+      }
+      const { deadline, formUrl, contactEmail, heroTitle } = required;
+      const record = required.page;
 
-    return {
-      deadline,
-      formUrl,
-      contactEmail,
-      hero: { title: heroTitle, subtitle: cleanText(record.hero_subtitle) },
-      collage: [
-        toCmsImage(
-          record.collage_photo_1,
-          cleanText(record.collage_photo_1_alt),
-        ),
-        toCmsImage(
-          record.collage_photo_2,
-          cleanText(record.collage_photo_2_alt),
-        ),
-        toCmsImage(
-          record.collage_photo_3,
-          cleanText(record.collage_photo_3_alt),
-        ),
-      ],
-      stepsTitle: cleanText(record.steps_title) ?? "",
-      divisions: {
-        title: cleanText(record.divisions_title) ?? "",
-        intro: cleanText(record.divisions_intro),
-      },
-      benefitsTitle: cleanText(record.benefits_title) ?? "",
-    };
-  } catch (error) {
-    logDirectusError("recruitment_page", error);
-    return null;
-  }
+      return {
+        deadline,
+        formUrl,
+        contactEmail,
+        hero: { title: heroTitle, subtitle: cleanText(record.hero_subtitle) },
+        collage: [
+          toCmsImage(
+            record.collage_photo_1,
+            cleanText(record.collage_photo_1_alt),
+          ),
+          toCmsImage(
+            record.collage_photo_2,
+            cleanText(record.collage_photo_2_alt),
+          ),
+          toCmsImage(
+            record.collage_photo_3,
+            cleanText(record.collage_photo_3_alt),
+          ),
+        ],
+        stepsTitle: cleanText(record.steps_title) ?? "",
+        divisions: {
+          title: cleanText(record.divisions_title) ?? "",
+          intro: cleanText(record.divisions_intro),
+        },
+        benefitsTitle: cleanText(record.benefits_title) ?? "",
+      };
+    },
+    null,
+  );
 }
 
 /**
@@ -120,15 +122,20 @@ export async function getRecruitmentPage(): Promise<RecruitmentPageContent | nul
  * getRecruitmentPage), so other pages never promote an empty /recruitment.
  */
 export async function getRecruitmentDeadline(): Promise<string | null> {
-  try {
-    const page = (await directus.request(
-      readSingleton("recruitment_page", { fields: [...REQUIRED_FIELDS] }),
-    )) as Pick<RecruitmentPageRecord, (typeof REQUIRED_FIELDS)[number]> | null;
-    return requiredValues(page)?.deadline ?? null;
-  } catch (error) {
-    logDirectusError("recruitment_page", error);
-    return null;
-  }
+  return directusQuery(
+    "recruitment_page",
+    async () => {
+      const page = (await directus.request(
+        readSingleton("recruitment_page", { fields: [...REQUIRED_FIELDS] }),
+      )) as Pick<
+        RecruitmentPageRecord,
+        (typeof REQUIRED_FIELDS)[number]
+      > | null;
+      return requiredValues(page)?.deadline ?? null;
+    },
+    null,
+    { critical: false },
+  );
 }
 
 /**

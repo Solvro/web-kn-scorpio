@@ -6,7 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
-import { NavProjects } from "@/components/navbar/nav-projects";
+import {
+  ALL_PROJECTS_HREF,
+  NavProjects,
+  projectsMenuLinks,
+} from "@/components/navbar/nav-projects";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -16,11 +20,14 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import type { NavProjectsData } from "@/lib/api/nav-projects";
 import { cn } from "@/lib/utils";
 
 interface NavLinksProps {
   /** Hide the /recruitment link when that page would render nothing. */
   recruitmentAvailable?: boolean;
+  /** Rovers and counts for the "Projekty" menu, from the CMS. */
+  projects: NavProjectsData;
   variant?: "desktop" | "mobile";
   onNavigate?: () => void;
 }
@@ -37,17 +44,11 @@ const MOBILE_LINKS_AFTER_PROJECTS = [
   { href: "/contact", label: "Kontakt" },
 ] as const;
 
-const MOBILE_PROJECT_LINKS = [
-  { href: "/projects", label: "Wszystkie projekty" },
-  { href: "/projects/scorpio-infinity", label: "Scorpio Infinity" },
-  { href: "/projects/scorpio-7", label: "Scorpio 7" },
-  { href: "/projects/scorpio-x", label: "Scorpio X" },
-] as const;
-
 export function NavLinks({
   variant = "desktop",
   onNavigate,
   recruitmentAvailable = true,
+  projects,
 }: NavLinksProps) {
   const pathname = usePathname();
   const isActive = (path: string) => {
@@ -67,6 +68,7 @@ export function NavLinks({
         pathname={pathname}
         isActive={isActive}
         recruitmentAvailable={recruitmentAvailable}
+        projectLinks={projectsMenuLinks(projects)}
         onNavigate={onNavigate}
       />
     );
@@ -128,8 +130,8 @@ export function NavLinks({
           >
             Projekty
           </NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <NavProjects />
+          <NavigationMenuContent className="p-0 pr-0">
+            <NavProjects data={projects} />
           </NavigationMenuContent>
         </NavigationMenuItem>
 
@@ -190,6 +192,7 @@ interface MobileNavProps {
   pathname: string;
   isActive: (path: string) => boolean;
   recruitmentAvailable: boolean;
+  projectLinks: { href: string; label: string }[];
   onNavigate?: () => void;
 }
 
@@ -206,6 +209,7 @@ function MobileNav({
   pathname,
   isActive,
   recruitmentAvailable,
+  projectLinks,
   onNavigate,
 }: MobileNavProps) {
   const projectsActive = isActive("/projects");
@@ -267,12 +271,13 @@ function MobileNav({
             )}
           >
             <ul className="border-border ml-5 flex min-h-0 flex-col gap-0.5 overflow-hidden border-l pl-2">
-              {MOBILE_PROJECT_LINKS.map((link) => {
-                // "Wszystkie projekty" must match exactly, otherwise it is always active
+              {projectLinks.map((link) => {
+                // "Wszystkie projekty" must match exactly, otherwise it is always active.
+                // Anchors on /projects (#lazik-…, #inne) never count as the current page.
                 const active =
-                  link.href === "/projects"
-                    ? pathname === "/projects"
-                    : isActive(link.href);
+                  link.href === ALL_PROJECTS_HREF
+                    ? pathname === ALL_PROJECTS_HREF
+                    : !link.href.includes("#") && isActive(link.href);
                 return (
                   <li key={link.href}>
                     <Link

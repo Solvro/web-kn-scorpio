@@ -350,6 +350,16 @@ const PARTNER_TIERS = [
   ["supporter", "Wspierają nas"],
 ];
 
+const ROVER_CATEGORIES = [
+  ["current", "Aktualny łazik"],
+  ["archive", "Archiwum"],
+];
+const IMAGE_FITS = [
+  ["cover", "Zdjęcie"],
+  ["contain", "Logo lub grafika"],
+];
+const CURRENT_ROVERS = new Set(["scorpio-infinity", "scorpio-7", "scorpio-x"]);
+
 const COLLECTIONS = [
   {
     collection: "home_page",
@@ -570,21 +580,100 @@ const COLLECTIONS = [
         required: true,
         note: "Render lub rysunek na przezroczystym tle (PNG).",
       }),
+      select("category", ROVER_CATEGORIES, {
+        note: "Sekcja na stronie Projekty: aktualne łaziki są prezentowane duże, archiwalne w krótkiej liście.",
+      }),
+      text("details", {
+        max: 700,
+        note: "Dłuższy opis łazika: na stronie Projekty (aktualne) i w archiwum łazików (starsze). Akapity oddziel pustą linią. Puste = krótki opis.",
+      }),
+      tags("features", {
+        note: "Hasła przy łaziku na stronie Projekty i w archiwum, np. „Silniki BLDC”. Wyświetlane są maks. 4, najlepiej do 32 znaków.",
+      }),
     ],
   },
   {
     collection: "projects",
     icon: "category",
-    note: "Kafelki „Nie tylko łazik” na stronie głównej. Projekt zakłada 4 pozycje.",
+    note: "Projekty poza łazikami. Pierwsze 4 to kafelki „Nie tylko łazik” na stronie głównej; wszystkie są w sekcji „Inne projekty” na stronie Projekty.",
     sort: true,
     template: "{{name}}",
     fields: [
       slug(),
       string("name", { max: 32, required: true, width: "half" }),
       string("tagline", { max: 40, required: true }),
-      string("description", { max: 140, required: true }),
+      string("description", {
+        max: 140,
+        required: true,
+        note: "Krótki opis na kafelku na stronie głównej.",
+      }),
+      text("details", {
+        max: 600,
+        note: "Pełny opis na stronie Projekty. Akapity oddziel pustą linią. Puste = krótki opis.",
+      }),
       file("image", { note: "Bez zdjęcia kafelek dostaje pomarańczowe tło." }),
       string("image_alt", { max: 160 }),
+      select("image_fit", IMAGE_FITS, {
+        required: false,
+        note: "Zdjęcie jest przycinane do kadru. Logo lub grafika z napisem: pokazywana w całości na jasnej plakietce na stronie Projekty (kafelek na stronie głównej zostaje wtedy pomarańczowy). Puste = zdjęcie.",
+      }),
+      string("link_url", {
+        max: 255,
+        pattern: String.raw`^https://\S+$`,
+        patternMessage: "Adres musi zaczynać się od https://",
+        note: "Opcjonalny link (np. raport PDF) pod opisem na stronie Projekty.",
+      }),
+      string("link_label", {
+        max: 32,
+        width: "half",
+        note: "Tekst linku. Puste = „Dowiedz się więcej”.",
+      }),
+    ],
+  },
+  {
+    collection: "projects_page",
+    singleton: true,
+    icon: "rocket_launch",
+    note: "Strona Projekty: nagłówki sekcji i zdjęcie. Łaziki są w kolekcji Rovers, pozostałe projekty w Projects.",
+    fields: [
+      string("hero_title", {
+        max: 40,
+        required: true,
+        highlight: true,
+        note: "Główny nagłówek (2 linie na komputerze).",
+      }),
+      text("hero_intro", { max: 280, note: "Akapit pod nagłówkiem." }),
+      file("hero_image", {
+        note: "Zdjęcie na całe tło baneru, poziome, min. 2400 px szerokości. Tekst stoi po prawej, więc najlepiej z łazikiem po lewej stronie kadru. Puste = baner bez zdjęcia.",
+      }),
+      string("hero_image_alt", { max: 160 }),
+      string("rovers_title", {
+        max: 36,
+        highlight: true,
+        note: "Nagłówek sekcji aktualnych łazików. Puste = bez nagłówka.",
+      }),
+      text("rovers_intro", { max: 200 }),
+      string("other_title", {
+        max: 36,
+        highlight: true,
+        note: "Nagłówek sekcji innych projektów. Puste = bez nagłówka.",
+      }),
+      text("other_intro", { max: 200 }),
+      string("archive_title", {
+        max: 36,
+        highlight: true,
+        note: "Nagłówek archiwum łazików. Puste = bez nagłówka.",
+      }),
+      text("archive_intro", { max: 200 }),
+      string("archive_page_title", {
+        max: 36,
+        highlight: true,
+        note: "Nagłówek podstrony archiwum łazików (/projects/archive).",
+      }),
+      text("archive_page_intro", {
+        max: 280,
+        note: "Akapit pod nagłówkiem podstrony archiwum.",
+      }),
     ],
   },
   {
@@ -1101,6 +1190,153 @@ async function partner(tier, name, slugValue, url, description) {
   };
 }
 
+// Longer copy for the /projects page, based on scorpio.pwr.edu.pl/projekty.
+const ROVER_DETAILS = {
+  "scorpio-infinity": {
+    details:
+      "Scorpio Infinity łączy sprawdzone rozwiązania z nowymi pomysłami, które przywieźliśmy z zawodów. Zachowuje modułową budowę i zawieszenie inspirowane układem rocker-bogie.\n\nNajwiększe zmiany względem Scorpio 7 zaszły w kołach: silniki BLDC pracują z własną przekładnią planetarną, a opony drukujemy z elastycznego filamentu. Konstrukcja daje też szybszy dostęp do modułów science i elektroniki, co liczy się podczas zawodów.",
+    features: [
+      "Przekładnia planetarna w kołach",
+      "Silniki BLDC",
+      "Opony z elastycznego filamentu",
+      "Szybki dostęp do modułów",
+    ],
+  },
+  "scorpio-7": {
+    details:
+      "Siódma generacja łazika marsjańskiego KN OFF-ROAD, rozszerzona o zastosowania badawcze. Nowy mechanizm dyferencyjny zmniejszył masę i zwiększył sztywność zawieszenia.\n\nDwa wahacze połączone mechanizmem dyferencyjnym tworzą moduł jezdny oparty na układzie rocker-bogie. Obok sprawdzonych kół z Cordury wypełnionych pianką poliuretanową pojawiły się felgi z druku 3D. Korpus z poliamidu, aluminium lotniczego i włókna węglowego mieści całą elektronikę sterującą.",
+    features: [
+      "Mechanizm dyferencyjny",
+      "Felgi z druku 3D",
+      "Włókno węglowe",
+      "Aluminium lotnicze",
+    ],
+  },
+  "scorpio-x": {
+    details:
+      "Modułowa konstrukcja wykonana w większości z aluminium lotniczego i poliamidu, czyli lekkich materiałów. Moduł jezdny bazuje na zawieszeniu rocker-bogie.\n\nOpony z wojskowej Cordury wypełnione granulatem styropianowym poprawiły przyczepność i amortyzację. Każde z czterech kół napędza własny silnik BLDC o mocy 250 W, dobrany tak, by łazik pokonywał dziury i strome podjazdy.",
+    features: [
+      "4 silniki BLDC po 250 W",
+      "Aluminium lotnicze i poliamid",
+      "Opony z Cordury",
+      "Zawieszenie rocker-bogie",
+    ],
+  },
+};
+
+const ARCHIVE_DETAILS = {
+  "scorpio-n": {
+    details:
+      "Scorpio N powstał na bazie Scorpio 4 i zachował jego modułowość. Ramię manipulatora dostało szósty stopień swobody, czyli obrót w podstawie.\n\nDoszedł własny Power Manager, który kontroluje pracę baterii, a także wzmocnione wahacze, większa rama na elektronikę i nowe wiertło do zadań badawczych.",
+    features: [
+      "Obrót ramienia w podstawie",
+      "Power Manager baterii",
+      "Wiertło do zadań badawczych",
+    ],
+  },
+  "scorpio-4": {
+    details:
+      "Scorpio 4 zaprezentowaliśmy na European Rover Challenge 2014. Konstrukcja jest w pełni modułowa.\n\nNiezależne zawieszenie zastąpił zmodyfikowany układ rocker-bogie, znany z łazików NASA, z czterema kołami i przystosowany do wyższych prędkości.",
+    features: [
+      "European Rover Challenge 2014",
+      "Pełna modułowość",
+      "Zawieszenie rocker-bogie",
+    ],
+  },
+  "scorpio-3": {
+    details:
+      "Rozwinięcie Scorpio 2, z którym wystartowaliśmy w University Rover Challenge 2013. Ma przegubową ramę i napęd na sześć kół.\n\nDostał nowy manipulator o sześciu stopniach swobody, systemy wizyjny i pomiarowy oraz elektronikę obsługującą więcej czujników. Całość jest lżejsza od poprzednika o ponad 5\u00A0kg.",
+    features: [
+      "University Rover Challenge 2013",
+      "Napęd na sześć kół",
+      "Manipulator o 6 stopniach swobody",
+    ],
+  },
+  "scorpio-2": {
+    details:
+      "Scorpio 2 pokazaliśmy na University Rover Challenge 2012. Dostał zupełnie nowe, niezależne zawieszenie sześciokołowe na podwójnych wahaczach.\n\nObniżony środek ciężkości zwiększył stabilność łazika, a lżejsze ramię mogło podnieść więcej.",
+    features: [
+      "University Rover Challenge 2012",
+      "Podwójne wahacze",
+      "Obniżony środek ciężkości",
+    ],
+  },
+  "scorpio-1": {
+    details:
+      "Nasz pierwszy łazik, zbudowany w 2011 roku. Zdalnie sterowana konstrukcja z wielofunkcyjnym manipulatorem, systemem wizyjnym i systemem zdalnych pomiarów.\n\nW debiucie na University Rover Challenge 2011 w Hanksville (USA) zajął 4.\u00A0miejsce. Po powrocie zespół został zaproszony na spotkanie z ówczesnym premierem.",
+    features: [
+      "University Rover Challenge 2011",
+      "4.\u00A0miejsce w debiucie",
+      "Hanksville, USA",
+    ],
+  },
+};
+
+const PROJECT_DETAILS = {
+  twardowsky: {
+    details:
+      "Projekt kolonii marsjańskiej dla 1000 osób, przygotowany razem ze start-upem Space is More. Energię zapewnia reaktor torowy, a biorafineria przetwarza zasoby na miejscu.\n\nProjekt zajął II miejsce w międzynarodowym konkursie Mars Colony Prize.",
+    link_url:
+      "https://www.scorpio.pwr.edu.pl/wp-content/uploads/2022/12/Mars-Colony-Twardowsky.pdf",
+    link_label: "Opis projektu (PDF)",
+  },
+  eagle: {
+    details:
+      "Koncept lądownika zdolnego dostarczyć na powierzchnię Marsa 10 ton ładunku, zaprojektowany na konkurs Red Eagle organizowany przez The Mars Society i NASA.\n\nNad projektem pracowało ponad 20 osób, a wsparcia udzieliły m.in. ESA i CERN. Zajęliśmy II miejsce spośród 15 drużyn z całego świata.",
+    link_url:
+      "https://www.scorpio.pwr.edu.pl/wp-content/uploads/2022/12/Project_Eagle_Final_Report-Red_Eagle_Contest.pdf",
+    link_label: "Raport końcowy (PDF)",
+  },
+  "data-driven-farming": {
+    details:
+      "Pudełka, które na podstawie danych optymalizują hodowlę wymagających roślin leczniczych. Z tym projektem wystartowaliśmy w Bayer Digital Campus Challenge 2023.\n\nW konkursie wzięło udział 813 uczestników z 61 krajów, w 290 zespołach i czterech kategoriach. Bayer wybrał czterech finalistów, z których każdy miał 10 minut na prezentację i 5 minut na pytania.",
+  },
+  "space-day": {
+    details:
+      "Całodniowe wydarzenie o branży kosmicznej, którym promujemy inżynierię kosmiczną w Polsce. Za nami trzy edycje z wykładami, pokazami łazika i wystawami projektów.\n\nPierwszą edycję zorganizowaliśmy z kołem PWr Aerospace na Politechnice Wrocławskiej. Przyszło ponad 1000 osób, wystąpiło 30 prelegentów, a na gości czekało 10 interaktywnych stoisk.",
+    link_url: "https://www.scorpio.pwr.edu.pl/space-day/",
+    link_label: "Więcej o Space Day",
+  },
+  "mistrzostwa-solidworks": {
+    details:
+      "Konkurs dla konstruktorów, który organizujemy w ramach Technikaliów na Politechnice Wrocławskiej. Partnerem mistrzostw jest DPS Software Polska, dystrybutor SolidWorks w Polsce.\n\nUczestnicy rywalizują w czterech kategoriach: Efektywne modelowanie, Mistrzowska dokumentacja, Animator i 3D Master.",
+  },
+};
+
+// Pictures from scorpio.pwr.edu.pl/projekty for projects seeded without one.
+const PROJECT_IMAGES = {
+  "data-driven-farming": {
+    file: "images/project-planty-box.jpg",
+    title: "Scorpio Planty Box",
+    alt: "Logo projektu Scorpio Planty Box: koło zębate z liściem",
+    fit: "contain",
+  },
+  "mistrzostwa-solidworks": {
+    file: "images/project-solidworks.jpg",
+    title: "Mistrzostwa SolidWorks",
+    alt: "Uczestnicy mistrzostw projektują modele w SolidWorks na laptopach",
+    fit: "cover",
+  },
+};
+
+async function projectImage(slugValue) {
+  const picture = PROJECT_IMAGES[slugValue];
+  return {
+    image: await upload(picture.file, picture.title),
+    image_alt: picture.alt,
+    image_fit: picture.fit,
+  };
+}
+
+const SOLIDWORKS = {
+  slug: "mistrzostwa-solidworks",
+  name: "Mistrzostwa SolidWorks",
+  tagline: "Konkurs projektowy",
+  description:
+    "Konkurs dla konstruktorów w ramach Technikaliów na Politechnice Wrocławskiej, z partnerem DPS Software Polska.",
+  ...PROJECT_DETAILS["mistrzostwa-solidworks"],
+};
+
 async function rover(slugValue, name, glyph, year, highlight, description) {
   return {
     slug: slugValue,
@@ -1110,7 +1346,112 @@ async function rover(slugValue, name, glyph, year, highlight, description) {
     highlight,
     description,
     image: await upload(`rovers/${slugValue}.png`, name),
+    category: CURRENT_ROVERS.has(slugValue) ? "current" : "archive",
+    ...(ROVER_DETAILS[slugValue] ?? ARCHIVE_DETAILS[slugValue]),
   };
+}
+
+// Fills only empty values, so text an editor wrote stays.
+function emptyOnly(existing, values) {
+  return Object.fromEntries(
+    Object.entries(values).filter(
+      ([key, value]) =>
+        value != null &&
+        (existing[key] == null ||
+          existing[key] === "" ||
+          (Array.isArray(existing[key]) && existing[key].length === 0)),
+    ),
+  );
+}
+
+// Databases seeded before the /projects page: gives rovers a category and longer
+// copy, adds details and links to projects, and removes the rover entries an
+// earlier draft added to `projects` (rovers live in `rovers`).
+const PROJECTS_HERO = {
+  file: "images/field-desert.jpg",
+  title: "Pustynny tor zawodów",
+  alt: "Łazik Scorpio na pustynnym torze zawodów, w tle płaskowyże",
+};
+
+const ARCHIVE_PAGE = {
+  archive_page_title: "Archiwum *łazików*",
+  archive_page_intro:
+    "Generacje, na których uczyliśmy się budować łaziki marsjańskie: od pierwszej konstrukcji z 2011 roku po Scorpio N.",
+};
+
+async function migrateProjectsPage() {
+  const page = await api(
+    "GET",
+    "/items/projects_page?fields=id,hero_image,archive_page_title,archive_page_intro",
+  );
+  if (page?.id != null) {
+    const patch = emptyOnly(page, ARCHIVE_PAGE);
+    if (Object.keys(patch).length > 0) {
+      await api("PATCH", "/items/projects_page", patch);
+      console.log("  ~ projects_page archive page copy");
+    }
+  }
+  if (page?.id != null && page.hero_image == null) {
+    await api("PATCH", "/items/projects_page", {
+      hero_image: await upload(PROJECTS_HERO.file, PROJECTS_HERO.title),
+      hero_image_alt: PROJECTS_HERO.alt,
+      ...ARCHIVE_PAGE,
+    });
+    console.log("  ~ projects_page hero image");
+  }
+
+  const rovers = await api(
+    "GET",
+    "/items/rovers?fields=id,slug,category,details,features&limit=-1",
+  );
+  for (const item of rovers) {
+    const patch = emptyOnly(item, {
+      category: CURRENT_ROVERS.has(item.slug) ? "current" : "archive",
+      ...(ROVER_DETAILS[item.slug] ?? ARCHIVE_DETAILS[item.slug]),
+    });
+    if (Object.keys(patch).length > 0) {
+      await api("PATCH", `/items/rovers/${item.id}`, patch);
+      console.log(`  ~ rovers ${item.slug}`);
+    }
+  }
+
+  const projects = await api(
+    "GET",
+    "/items/projects?fields=id,slug,details,link_url,link_label,image&limit=-1",
+  );
+  if (projects.length === 0) {
+    return;
+  }
+  // Runs once: later runs find details filled in and leave the list to the editors.
+  const firstRun = projects.every(
+    (item) => item.details == null || item.details === "",
+  );
+  const roverSlugs = new Set(rovers.map((item) => item.slug));
+  for (const item of projects) {
+    if (roverSlugs.has(item.slug)) {
+      await api("DELETE", `/items/projects/${item.id}`);
+      console.log(`  - projects ${item.slug} (rover, lives in rovers)`);
+      continue;
+    }
+    const values = PROJECT_DETAILS[item.slug];
+    const patch = values == null ? {} : emptyOnly(item, values);
+    // Only a project that still has no picture gets one; a removed or replaced one stays.
+    if (item.image == null && PROJECT_IMAGES[item.slug] != null) {
+      Object.assign(patch, await projectImage(item.slug));
+    }
+    if (Object.keys(patch).length > 0) {
+      await api("PATCH", `/items/projects/${item.id}`, patch);
+      console.log(`  ~ projects ${item.slug}`);
+    }
+  }
+  if (firstRun && !projects.some((item) => item.slug === SOLIDWORKS.slug)) {
+    await api("POST", "/items/projects", {
+      ...SOLIDWORKS,
+      ...(await projectImage(SOLIDWORKS.slug)),
+      sort: 99,
+    });
+    console.log(`  + projects ${SOLIDWORKS.slug}`);
+  }
 }
 
 async function seed() {
@@ -1342,6 +1683,7 @@ async function seed() {
   await seedList("projects", async () => [
     {
       slug: "twardowsky",
+      ...PROJECT_DETAILS["twardowsky"],
       name: "Twardowsky",
       tagline: "Kolonia marsjańska",
       description:
@@ -1354,6 +1696,7 @@ async function seed() {
     },
     {
       slug: "eagle",
+      ...PROJECT_DETAILS["eagle"],
       name: "Eagle",
       tagline: "Lądownik marsjański",
       description:
@@ -1363,15 +1706,16 @@ async function seed() {
     },
     {
       slug: "data-driven-farming",
+      ...PROJECT_DETAILS["data-driven-farming"],
       name: "Data-driven farming",
       tagline: "Bayer Digital Campus Challenge",
       description:
         "Pudełka optymalizujące hodowlę wymagających roślin leczniczych.",
-      image: null,
-      image_alt: null,
+      ...(await projectImage("data-driven-farming")),
     },
     {
       slug: "space-day",
+      ...PROJECT_DETAILS["space-day"],
       name: "Space Day",
       tagline: "Edukacja",
       description:
@@ -1379,7 +1723,22 @@ async function seed() {
       image: await upload("images/outreach-lecture.jpg", "Zajęcia dla dzieci"),
       image_alt: "Dzieci na wykładzie w sali Politechniki Wrocławskiej",
     },
+    { ...SOLIDWORKS, ...(await projectImage(SOLIDWORKS.slug)) },
   ]);
+  await migrateProjectsPage();
+
+  await seedSingleton("projects_page", async () => ({
+    hero_title: "Projekt *Scorpio*",
+    hero_image: await upload(PROJECTS_HERO.file, PROJECTS_HERO.title),
+    hero_image_alt: PROJECTS_HERO.alt,
+    hero_intro:
+      "Projekt Scorpio to projekt łazika marsjańskiego biorący udział w zawodach z serii Rover Challenge, gdzie konkuruje z drużynami z całego świata. Do tej pory odnieśliśmy wiele sukcesów, szczególnie podczas Anatolian Rover Challenge oraz Australian Rover Challenge.",
+    rovers_title: "Nasze *łaziki*",
+    other_title: "Nie tylko *łaziki*",
+    other_intro:
+      "Konkursy, koncepcje misji i wydarzenia, przy których zespół rozwija się poza budową łazika.",
+    archive_title: "Starsze *generacje*",
+  }));
 
   await seedList("field_photos", async () => [
     {

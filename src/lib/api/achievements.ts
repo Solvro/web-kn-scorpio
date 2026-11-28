@@ -9,7 +9,8 @@ import type {
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 interface AchievementRecord {
   id: number;
@@ -37,59 +38,60 @@ function isResult(value: string | null): value is AchievementResult {
 
 /** Newest first; undated entries last. The manual sort orders one year. */
 export async function getAchievements(): Promise<Achievement[]> {
-  try {
-    const records = (await directus.request(
-      readItems("achievements", {
-        fields: [
-          "id",
-          "title",
-          "year",
-          "series",
-          "result",
-          "place",
-          "category",
-          "featured",
-          "story",
-          "image_alt",
-          ...fileFields("image"),
-          "image.type",
-        ],
-        sort: ["-year", "sort"],
-        limit: -1,
-      }),
-    )) as AchievementRecord[];
+  return directusQuery(
+    "achievements",
+    async () => {
+      const records = (await directus.request(
+        readItems("achievements", {
+          fields: [
+            "id",
+            "title",
+            "year",
+            "series",
+            "result",
+            "place",
+            "category",
+            "featured",
+            "story",
+            "image_alt",
+            ...fileFields("image"),
+            "image.type",
+          ],
+          sort: ["-year", "sort"],
+          limit: -1,
+        }),
+      )) as AchievementRecord[];
 
-    const items: Achievement[] = [];
-    for (const record of records) {
-      const title = cleanText(record.title);
-      if (title == null || !isSeries(record.series)) {
-        continue;
+      const items: Achievement[] = [];
+      for (const record of records) {
+        const title = cleanText(record.title);
+        if (title == null || !isSeries(record.series)) {
+          continue;
+        }
+        const result = isResult(record.result) ? record.result : "title";
+        items.push({
+          id: record.id,
+          title,
+          year: record.year,
+          series: record.series,
+          result,
+          place: result === "place" ? record.place : null,
+          category: cleanText(record.category),
+          featured: record.featured === true,
+          story: cleanText(record.story),
+          image: toCmsImage(record.image, cleanText(record.image_alt) ?? ""),
+          imageIsCutout: record.image?.type === "image/png",
+        });
       }
-      const result = isResult(record.result) ? record.result : "title";
-      items.push({
-        id: record.id,
-        title,
-        year: record.year,
-        series: record.series,
-        result,
-        place: result === "place" ? record.place : null,
-        category: cleanText(record.category),
-        featured: record.featured === true,
-        story: cleanText(record.story),
-        image: toCmsImage(record.image, cleanText(record.image_alt) ?? ""),
-        imageIsCutout: record.image?.type === "image/png",
-      });
-    }
-    // SQLite already sorts NULL last in descending order; this keeps undated
-    // entries last on databases that sort NULL first.
-    return [
-      ...items.filter((item) => item.year != null),
-      ...items.filter((item) => item.year == null),
-    ];
-  } catch (error) {
-    logDirectusError("achievements", error);
-    return [];
-  }
+      // SQLite already sorts NULL last in descending order; this keeps undated
+      // entries last on databases that sort NULL first.
+      return [
+        ...items.filter((item) => item.year != null),
+        ...items.filter((item) => item.year == null),
+      ];
+    },
+    [],
+  );
 }
 
 interface SuccessesPageRecord {
@@ -115,39 +117,40 @@ export interface SuccessesPageContent {
 }
 
 export async function getSuccessesPage(): Promise<SuccessesPageContent | null> {
-  try {
-    const page = (await directus.request(
-      readSingleton("successes_page", {
-        fields: [
-          "*",
-          ...fileFields("hero_image"),
-          ...fileFields("tally_image"),
-        ],
-      }),
-    )) as SuccessesPageRecord | null;
-    const heroTitle = cleanText(page?.hero_title);
-    if (page == null || heroTitle == null) {
-      return null;
-    }
-    return {
-      hero: {
-        title: heroTitle,
-        subtitle: cleanText(page.hero_subtitle),
-        image: toCmsImage(page.hero_image, cleanText(page.hero_image_alt)),
-      },
-      tally: {
-        title: cleanText(page.tally_title),
-        image: toCmsImage(page.tally_image, cleanText(page.tally_image_alt)),
-      },
-      storiesTitle: cleanText(page.stories_title),
-      matrix: {
-        title: cleanText(page.matrix_title),
-        intro: cleanText(page.matrix_intro),
-      },
-      archiveTitle: cleanText(page.archive_title),
-    };
-  } catch (error) {
-    logDirectusError("successes_page", error);
-    return null;
-  }
+  return directusQuery(
+    "successes_page",
+    async () => {
+      const page = (await directus.request(
+        readSingleton("successes_page", {
+          fields: [
+            "*",
+            ...fileFields("hero_image"),
+            ...fileFields("tally_image"),
+          ],
+        }),
+      )) as SuccessesPageRecord | null;
+      const heroTitle = cleanText(page?.hero_title);
+      if (page == null || heroTitle == null) {
+        return null;
+      }
+      return {
+        hero: {
+          title: heroTitle,
+          subtitle: cleanText(page.hero_subtitle),
+          image: toCmsImage(page.hero_image, cleanText(page.hero_image_alt)),
+        },
+        tally: {
+          title: cleanText(page.tally_title),
+          image: toCmsImage(page.tally_image, cleanText(page.tally_image_alt)),
+        },
+        storiesTitle: cleanText(page.stories_title),
+        matrix: {
+          title: cleanText(page.matrix_title),
+          intro: cleanText(page.matrix_intro),
+        },
+        archiveTitle: cleanText(page.archive_title),
+      };
+    },
+    null,
+  );
 }

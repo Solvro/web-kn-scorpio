@@ -3,7 +3,8 @@ import { readItems } from "@directus/sdk";
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
-import { directus, logDirectusError } from "@/lib/directus";
+import { directus } from "@/lib/directus";
+import { directusQuery } from "@/lib/directus-query";
 
 export type DivisionIcon = "wrench" | "cpu" | "code" | "flask" | "megaphone";
 
@@ -35,43 +36,44 @@ export interface Division {
 }
 
 export async function getDivisions(): Promise<Division[]> {
-  try {
-    const records = (await directus.request(
-      readItems("divisions", {
-        fields: [
-          "id",
-          "slug",
-          "name",
-          "icon",
-          "tagline",
-          "pitch",
-          "description",
-          "tools",
-          "task_url",
-          "image_alt",
-          ...fileFields("image"),
-        ],
-        sort: ["sort"],
-      }),
-    )) as DivisionRecord[];
+  return directusQuery(
+    "divisions",
+    async () => {
+      const records = (await directus.request(
+        readItems("divisions", {
+          fields: [
+            "id",
+            "slug",
+            "name",
+            "icon",
+            "tagline",
+            "pitch",
+            "description",
+            "tools",
+            "task_url",
+            "image_alt",
+            ...fileFields("image"),
+          ],
+          sort: ["sort"],
+        }),
+      )) as DivisionRecord[];
 
-    return records.map((record) => ({
-      id: record.id,
-      slug: record.slug,
-      name: record.name,
-      icon: record.icon,
-      tagline: record.tagline,
-      pitch: cleanText(record.pitch),
-      paragraphs: record.description
-        .split(/\n\s*\n/)
-        .map((paragraph) => paragraph.trim())
-        .filter((paragraph) => paragraph !== ""),
-      tools: record.tools ?? [],
-      taskUrl: cleanText(record.task_url),
-      image: toCmsImage(record.image, record.image_alt),
-    }));
-  } catch (error) {
-    logDirectusError("divisions", error);
-    return [];
-  }
+      return records.map((record) => ({
+        id: record.id,
+        slug: record.slug,
+        name: record.name,
+        icon: record.icon,
+        tagline: record.tagline,
+        pitch: cleanText(record.pitch),
+        paragraphs: record.description
+          .split(/\n\s*\n/)
+          .map((paragraph) => paragraph.trim())
+          .filter((paragraph) => paragraph !== ""),
+        tools: record.tools ?? [],
+        taskUrl: cleanText(record.task_url),
+        image: toCmsImage(record.image, record.image_alt),
+      }));
+    },
+    [],
+  );
 }

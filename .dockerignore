@@ -6,3 +6,7 @@ node_modules
 !.env.example
 npm-debug.log
 Dockerfile*
+docker
+.env*.local
+.env.development
+.env.test

@@ -1,5 +1,5 @@
 #Base image with Node.js
-FROM node:24-alpine
+FROM node:24-alpine AS base
 
 # 1. Deps
 

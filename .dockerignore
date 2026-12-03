@@ -3,10 +3,4 @@ node_modules
 .git
 .env
 .env.*
-!.env.example
-npm-debug.log
 Dockerfile*
-docker
-.env*.local
-.env.development
-.env.test

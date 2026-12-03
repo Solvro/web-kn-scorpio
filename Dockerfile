@@ -29,7 +29,7 @@ COPY --from=deps /app/node_modules ./node_modules
 #Copy application
 COPY . .
 
-COPY .env.development.sample .env.production
+COPY .env.example .env.production
 
 #Build application
 RUN pnpm run build

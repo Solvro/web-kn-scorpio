@@ -1,24 +1,20 @@
 #Base image with Node.js
 FROM node:24-alpine AS base
-
+#Enable corepack
+RUN corepack enable
+RUN corepack prepare pnpm@10.30.1 --activate
 # 1. Deps
 
-FROM base as deps
+FROM base AS deps
 
 #Working dir
 WORKDIR /app
-
-#Enable corepack
-RUN corepack enable
 
 #Copy dependency manifests
 COPY package.json pnpm-lock.yaml* ./
 
 #Install dependencies
-RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm install --frozen-lockfile
 
 # 2. Builder
 
@@ -29,7 +25,7 @@ COPY --from=deps /app/node_modules ./node_modules
 #Copy application
 COPY . .
 
-COPY .env.example .env.production
+#COPY .env.example .env.production
 
 #Build application
 RUN pnpm run build

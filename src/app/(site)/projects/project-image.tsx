@@ -40,12 +40,16 @@ export function ProjectImage({
   });
   const y = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
   const animated = parallax && !reduce;
+  // A cut-out floats on its glow: nothing to hide at the edges, so it is neither
+  // oversized nor clipped (that cropped the wheels and masts of the rovers).
+  const floating = cutout && image != null && !logo;
 
   return (
     <div
       ref={reference}
       className={cn(
-        "relative overflow-hidden rounded-lg",
+        "relative rounded-lg",
+        !floating && "overflow-hidden",
         image == null
           ? "from-primary/90 to-secondary bg-linear-to-br"
           : logo
@@ -58,10 +62,10 @@ export function ProjectImage({
     >
       {image == null ? null : (
         <motion.div
-          // Slightly oversized while drifting, so the edges never show a gap
+          // Photos are slightly oversized while drifting, so the edges never show a gap
           className={cn(
             "absolute transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100",
-            animated ? "-inset-[8%]" : "inset-0",
+            animated && !floating ? "-inset-[8%]" : "inset-0",
           )}
           style={animated ? { y } : undefined}
         >

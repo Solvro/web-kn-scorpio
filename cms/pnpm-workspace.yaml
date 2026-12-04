@@ -1,0 +1,15 @@
+# Native modules Directus needs at runtime; pnpm skips build scripts unless listed.
+onlyBuiltDependencies:
+  - argon2
+  - isolated-vm
+  - sharp
+  - sqlite3
+ignoredBuiltDependencies:
+  - braintrust
+  - esbuild
+  - oracledb
+  - protobufjs
+# Security fixes Directus doesn't pull in yet (same major version as it expects).
+overrides:
+  zod@>=4.0.0 <4.6.6: ^4.6.6
+  "@opentelemetry/core@>=2.0.0 <2.8.0": ^2.8.0

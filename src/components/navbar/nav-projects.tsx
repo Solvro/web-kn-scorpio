@@ -1,124 +1,193 @@
-import { FolderKanbanIcon, RocketIcon } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import type { ReactNode } from "react";
 
 import { NavigationMenuLink } from "@/components/ui/navigation-menu";
-import { cn } from "@/lib/utils";
+import { plural } from "@/lib/achievements";
+import type { NavProjectsData } from "@/lib/api/nav-projects";
+import { cmsImageLoader } from "@/lib/cms-image";
 
-const ListItem = React.forwardRef<
-  React.ComponentRef<"a">,
-  React.ComponentPropsWithoutRef<"a"> & { icon?: React.ReactNode }
->(({ className, title, children, icon, href, ...props }, ref) => {
+// Anchors on /projects (see current-rovers.tsx, other-projects.tsx and rover-strip.tsx).
+export const ALL_PROJECTS_HREF = "/projects";
+export const OTHER_PROJECTS_HREF = "/projects#inne";
+export const ARCHIVE_HREF = "/projects/archive";
+
+export function roverHref(slug: string): Route {
+  return `/projects#lazik-${slug}` as Route;
+}
+
+/** Links of the "Projekty" group, in menu order; the mobile menu lists these. */
+export function projectsMenuLinks(
+  data: NavProjectsData,
+): { href: string; label: string }[] {
+  return [
+    { href: ALL_PROJECTS_HREF, label: "Wszystkie projekty" },
+    ...data.rovers.map((rover) => ({
+      href: roverHref(rover.slug),
+      label: rover.name,
+    })),
+    ...(data.otherCount > 0
+      ? [{ href: OTHER_PROJECTS_HREF, label: "Inne projekty" }]
+      : []),
+    ...(data.archiveCount > 0
+      ? [{ href: ARCHIVE_HREF, label: "Archiwum łazików" }]
+      : []),
+  ];
+}
+
+function MenuLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+}) {
   return (
-    <li>
-      <NavigationMenuLink
-        render={
-          <Link
-            ref={ref}
-            href={href as Route}
-            className={cn(
-              "hover:bg-muted hover:text-primary focus:bg-card focus:text-primary hover:border-border flex flex-col items-start rounded-md border border-transparent p-3 leading-none no-underline transition-colors outline-none select-none",
-              className,
-            )}
-            {...props}
-          >
-            <div className="text-foreground flex items-center gap-2 leading-none font-semibold">
-              {icon}
-              {title}
-            </div>
-            <p className="text-muted-foreground line-clamp-2 pt-1 text-xs leading-snug">
-              {children}
-            </p>
-          </Link>
-        }
-      />
-    </li>
+    // Classes go on NavigationMenuLink, where cn() resolves them against its own
+    // defaults (flex, gap, padding); on the rendered Link they would just be appended.
+    <NavigationMenuLink
+      className={className}
+      render={<Link href={href as Route}>{children}</Link>}
+    />
   );
-});
-ListItem.displayName = "ListItem";
+}
 
-export function NavProjects() {
+// Keeps a count on the same line as its noun.
+const NBSP = "\u00A0";
+
+const ROW =
+  "group/row hover:bg-accent/50 focus-visible:bg-accent/50 flex items-center gap-4 rounded-md p-2.5 transition-colors outline-none";
+
+const MORE_ROW =
+  "group/more hover:bg-accent/50 focus-visible:bg-accent/50 flex items-center justify-between gap-3 rounded-md p-2.5 transition-colors outline-none";
+
+const ROW_ARROW =
+  "text-primary size-4 shrink-0 -translate-x-1 opacity-0 transition-all motion-reduce:transition-none";
+
+/**
+ * Desktop "Projekty" menu: the current rovers on the left (their cut-outs, as on
+ * the page), the rest of the section on the right, and the overview link last.
+ */
+export function NavProjects({ data }: { data: NavProjectsData }) {
+  const more = [
+    data.otherCount > 0
+      ? {
+          href: OTHER_PROJECTS_HREF,
+          title: "Inne projekty",
+          caption: `${String(data.otherCount)}${NBSP}${plural(data.otherCount, {
+            one: "projekt",
+            few: "projekty",
+            many: "projektów",
+          })} poza łazikami`,
+        }
+      : null,
+    data.archiveCount > 0
+      ? {
+          href: ARCHIVE_HREF,
+          title: "Archiwum łazików",
+          caption: `${String(data.archiveCount)}${NBSP}${plural(
+            data.archiveCount,
+            {
+              one: "starsza generacja",
+              few: "starsze generacje",
+              many: "starszych generacji",
+            },
+          )}`,
+        }
+      : null,
+  ].filter((item) => item != null);
+
   return (
-    <ul className="grid w-100 gap-3 p-4 pb-2 md:w-125 md:grid-cols-2 lg:w-150">
-      <li className="row-span-3">
-        <NavigationMenuLink
-          render={
-            <Link
-              className="from-primary/20 to-card border-border hover:border-primary/50 flex h-full w-full flex-col justify-end rounded-md border bg-linear-to-b p-6 no-underline transition-all outline-none select-none focus:shadow-md"
-              href="/projects"
-            >
-              <FolderKanbanIcon className="text-primary mb-2 size-8" />
-              <div className="text-foreground mb-2 text-lg font-bold">
-                Wszystkie Projekty
-              </div>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                Zobacz pełną listę naszych konstrukcji, łazików oraz
-                rozwiązanych wyzwań inżynieryjnych.
-              </p>
-            </Link>
-          }
-        />
-      </li>
+    <div className="grid w-[min(48rem,calc(100vw-2rem))] grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="p-3">
+        {data.rovers.length === 0 ? null : (
+          <>
+            <p className="text-muted-foreground px-2.5 pt-1 pb-2 text-xs font-medium">
+              Aktualne łaziki
+            </p>
+            <ul>
+              {data.rovers.map((rover) => (
+                <li key={rover.slug}>
+                  <MenuLink href={roverHref(rover.slug)} className={ROW}>
+                    <span className="relative aspect-[4/3] w-20 shrink-0 bg-[radial-gradient(circle_at_50%_55%,var(--accent),transparent_70%)]">
+                      <Image
+                        loader={cmsImageLoader}
+                        src={rover.image.src}
+                        alt=""
+                        fill
+                        sizes="80px"
+                        className="ease-out-expo object-contain transition-transform duration-500 group-hover/row:scale-110 motion-reduce:transition-none motion-reduce:group-hover/row:scale-100"
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="text-foreground block text-base font-semibold">
+                        {rover.name}
+                      </span>
+                      <span className="text-muted-foreground mt-0.5 block truncate text-sm">
+                        {rover.highlight}
+                      </span>
+                    </span>
+                    <ArrowRightIcon
+                      aria-hidden
+                      weight="bold"
+                      className={`${ROW_ARROW} group-hover/row:translate-x-0 group-hover/row:opacity-100 group-focus-visible/row:translate-x-0 group-focus-visible/row:opacity-100`}
+                    />
+                  </MenuLink>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
 
-      <ListItem
-        href="/projects/scorpio-infinity"
-        title="Scorpio Infinity"
-        icon={<RocketIcon className="text-primary size-4" />}
-      >
-        Scorpio Infinity to łazik powstały z połączenia sprawdzonych rozwiązań i
-        innowacyjnych pomysłów.
-      </ListItem>
+      <div className="border-border bg-card/60 flex flex-col border-l p-3">
+        {more.length === 0 ? null : (
+          <>
+            <p className="text-muted-foreground px-2.5 pt-1 pb-2 text-xs font-medium">
+              Więcej
+            </p>
+            <ul>
+              {more.map((item) => (
+                <li key={item.href}>
+                  <MenuLink href={item.href} className={MORE_ROW}>
+                    <span className="min-w-0">
+                      <span className="text-foreground block text-base font-semibold whitespace-nowrap">
+                        {item.title}
+                      </span>
+                      <span className="text-muted-foreground mt-0.5 block truncate text-sm">
+                        {item.caption}
+                      </span>
+                    </span>
+                    <ArrowRightIcon
+                      aria-hidden
+                      weight="bold"
+                      className={`${ROW_ARROW} group-hover/more:translate-x-0 group-hover/more:opacity-100 group-focus-visible/more:translate-x-0 group-focus-visible/more:opacity-100`}
+                    />
+                  </MenuLink>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
-      <ListItem
-        href="/projects/scorpio-7"
-        title="Scorpio 7"
-        icon={<RocketIcon className="text-primary size-4" />}
-      >
-        Projekt siódmej generacji Łazika Marsjańskiego KN OFF-ROAD. Ta iteracja
-        projektu stawiała na rozszerzenie zastosowania robota na działalność
-        badawczą.
-      </ListItem>
-
-      <ListItem
-        href="/projects/scorpio-x"
-        title="Scorpio X"
-        icon={<RocketIcon className="text-primary size-4" />}
-      >
-        Łazik posiada modułową budowę, a konstrukcja wykonana jest w większości
-        z aluminium lotniczego i poliamidu – lekkich materiałów.
-      </ListItem>
-
-      <li className="border-border/80 mt- col-span-1 border-t pt-3 md:col-span-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
-          <span className="text-muted-foreground font-medium">Pozostałe:</span>
-          <div className="flex items-center gap-3">
-            <NavigationMenuLink
-              render={
-                <Link
-                  href={"/"}
-                  // href={"/projects/archive"}
-                  className="text-muted-foreground hover:text-primary transition-colors hover:underline"
-                >
-                  Archiwum łazików
-                </Link>
-              }
+        <div className="border-border mt-auto border-t pt-3">
+          <MenuLink
+            href={ALL_PROJECTS_HREF}
+            className="group/all text-primary hover:bg-accent/50 focus-visible:bg-accent/50 flex items-center justify-between gap-2 rounded-md p-2.5 text-sm font-semibold transition-colors outline-none"
+          >
+            Wszystkie projekty
+            <ArrowRightIcon
+              aria-hidden
+              weight="bold"
+              className="size-4 transition-transform group-hover/all:translate-x-1 motion-reduce:transition-none"
             />
-            <span className="text-border">•</span>
-            <NavigationMenuLink
-              render={
-                <Link
-                  href={"/"}
-                  // href={"/projects/other"}
-                  className="text-muted-foreground hover:text-primary transition-colors hover:underline"
-                >
-                  Inne projekty koła
-                </Link>
-              }
-            />
-          </div>
+          </MenuLink>
         </div>
-      </li>
-    </ul>
+      </div>
+    </div>
   );
 }

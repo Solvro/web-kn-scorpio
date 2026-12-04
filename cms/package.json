@@ -1,0 +1,17 @@
+{
+  "name": "kn-scorpio-cms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "directus start",
+    "setup:pages": "node --env-file=.env scripts/setup-pages.mjs",
+    "start": "directus start"
+  },
+  "dependencies": {
+    "directus": "^12.7.0"
+  },
+  "packageManager": "pnpm@10.30.1",
+  "engines": {
+    "node": "22.x"
+  }
+}

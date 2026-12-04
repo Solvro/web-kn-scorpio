@@ -14,26 +14,41 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { NavProjectsData } from "@/lib/api/nav-projects";
 
-export function NavbarClient() {
+export function NavbarClient({
+  recruitmentAvailable,
+  projects,
+}: {
+  /** Hide links to /recruitment when that page would render nothing. */
+  recruitmentAvailable: boolean;
+  /** Rovers and counts for the "Projekty" menu, from the CMS. */
+  projects: NavProjectsData;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <header className="border-border bg-background/80 sticky top-0 z-40 w-full border-b backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Logo className="text-2xl" />
+        <Logo />
 
         <div className="hidden lg:flex">
-          <NavLinks variant="desktop" />
+          <NavLinks
+            variant="desktop"
+            recruitmentAvailable={recruitmentAvailable}
+            projects={projects}
+          />
         </div>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <Button
-            size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-            nativeButton={false}
-            render={<Link href="/recruitment">Dołącz do nas</Link>}
-          />
+          {recruitmentAvailable ? (
+            <Button
+              size="sm"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              nativeButton={false}
+              render={<Link href="/recruitment">Dołącz do nas</Link>}
+            />
+          ) : null}
         </div>
 
         <div className="lg:hidden">
@@ -58,6 +73,8 @@ export function NavbarClient() {
               </SheetHeader>
               <NavLinks
                 variant="mobile"
+                recruitmentAvailable={recruitmentAvailable}
+                projects={projects}
                 onNavigate={() => {
                   setIsOpen(false);
                 }}

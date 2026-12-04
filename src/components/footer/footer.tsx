@@ -1,5 +1,9 @@
-import { FooterClient } from "@/components/footer/footer-clinet";
+import { FooterServer } from "@/components/footer/footer-server";
 
-export function Footer() {
-  return <FooterClient />;
+export function Footer({
+  recruitmentAvailable,
+}: {
+  recruitmentAvailable: boolean;
+}) {
+  return <FooterServer recruitmentAvailable={recruitmentAvailable} />;
 }

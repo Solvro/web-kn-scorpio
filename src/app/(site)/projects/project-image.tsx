@@ -75,7 +75,8 @@ export function ProjectImage({
             alt={image.alt}
             fill
             sizes={sizes}
-            priority={priority}
+            preload={priority}
+            fetchPriority={priority ? "high" : undefined}
             className={
               logo
                 ? "object-contain p-[8%]"

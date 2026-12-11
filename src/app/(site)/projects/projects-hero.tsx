@@ -63,7 +63,8 @@ export function ProjectsHero({
                   src={photo.src}
                   alt={photo.alt}
                   fill
-                  priority
+                  preload
+                  fetchPriority="high"
                   sizes="100vw"
                   className="object-cover object-[30%_50%]"
                 />

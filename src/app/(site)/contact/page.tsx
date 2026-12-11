@@ -8,7 +8,8 @@ export const metadata: Metadata = {
     "Skontaktuj się z Kołem Naukowym Off-Road SCORPIO na Politechnice Wrocławskiej.",
 };
 
-export const dynamic = "force-dynamic";
+// Same as the other CMS pages: static, refreshed from the CMS at most every 5 minutes.
+export const revalidate = 300;
 
 export default function ContactPage() {
   return <ContactPageClient />;

@@ -107,7 +107,8 @@ function PartnersHero({ page }: { page: PartnersPageContent }) {
             src={page.hero.image.src}
             alt={page.hero.image.alt}
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="motion-safe:animate-zoom-out object-cover"
           />

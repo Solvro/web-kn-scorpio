@@ -7,14 +7,17 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import Image from "next/image";
 
 import { FadeIn } from "@/app/(site)/contact/motion";
 import { SectionHeading } from "@/app/(site)/contact/section-heading";
+import { CmsImage } from "@/components/cms-image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { getAcademicAdvisors } from "@/lib/api/academic-advisors";
 import { getManagementTeam } from "@/lib/api/management-team";
+
+/** Avatars render in a fixed size-48 (12rem = 192px) circle. */
+const AVATAR_SIZES = "192px";
 
 const CARD_HOVER =
   "h-full transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -83,12 +86,12 @@ export async function ManagementTeam() {
                 <CardContent className="flex flex-col items-center justify-center">
                   <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
                     {member.avatar ? (
-                      <Image
+                      <CmsImage
                         src={member.avatar}
                         alt={member.name}
                         className="object-cover"
                         fill
-                        unoptimized
+                        sizes={AVATAR_SIZES}
                       />
                     ) : (
                       <UserIcon className="text-muted-foreground/50 size-20" />
@@ -129,12 +132,12 @@ export async function ManagementTeam() {
                 <CardContent className="flex flex-col items-center justify-center">
                   <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
                     {advisor.avatar ? (
-                      <Image
+                      <CmsImage
                         src={advisor.avatar}
                         alt={advisor.name}
                         fill
                         className="object-cover"
-                        unoptimized
+                        sizes={AVATAR_SIZES}
                       />
                     ) : (
                       <UserIcon className="text-muted-foreground/50 size-20" />

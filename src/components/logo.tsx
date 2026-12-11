@@ -24,7 +24,7 @@ export function Logo({ className }: LogoProps) {
         height={698}
         sizes="160px"
         className="h-10 w-auto"
-        priority
+        loading="eager"
       />
     </Link>
   );

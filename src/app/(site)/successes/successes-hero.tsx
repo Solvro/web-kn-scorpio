@@ -40,7 +40,8 @@ export function SuccessesHero({
                 src={hero.image.src}
                 alt={hero.image.alt}
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="100vw"
                 className="object-cover object-[50%_40%]"
               />

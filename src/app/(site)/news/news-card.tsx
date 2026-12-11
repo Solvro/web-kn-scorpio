@@ -86,7 +86,8 @@ export function NewsCover({
           src={item.image.src}
           alt={item.image.alt}
           fill
-          priority={priority}
+          preload={priority}
+          fetchPriority={priority ? "high" : undefined}
           sizes={sizes}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />

@@ -225,9 +225,12 @@ export function RoverSection({
               onPointerLeave={resetPointer}
               style={{ perspective: 1200 }}
             >
+              {/* Glow under the rover. A radial gradient, not a blurred ellipse: inside
+                  this perspective layer the blur filter was clipped into a visible
+                  rectangle (same GPU tiling issue as the partners band). */}
               <div
                 aria-hidden
-                className="bg-primary/25 absolute inset-x-[18%] bottom-[4%] h-16 rounded-[100%] blur-3xl"
+                className="pointer-events-none absolute inset-x-[8%] bottom-[-6%] h-[38%] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_28%,transparent),transparent)]"
               />
               <AnimatePresence
                 initial={false}

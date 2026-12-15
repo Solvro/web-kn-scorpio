@@ -241,6 +241,7 @@ export function PartnersPageClient({
           />
           <PartnerGrid
             partners={partners.filter((partner) => partner.tier === "partner")}
+            intro={page?.partnersIntro ?? null}
             invite={
               page?.pitch.title == null
                 ? null

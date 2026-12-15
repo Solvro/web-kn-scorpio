@@ -229,9 +229,12 @@ const SHEET =
 /** Partners: a sheet of logo stickers, closed by an orange invite sticker. */
 export function PartnerGrid({
   partners,
+  intro,
   invite,
 }: {
   partners: Partner[];
+  /** Paragraph under the heading, from the CMS. */
+  intro: string | null;
   /** Label and target of the closing sticker, e.g. the pitch section. */
   invite: { label: string; href: string } | null;
 }) {
@@ -241,6 +244,13 @@ export function PartnerGrid({
   return (
     <div>
       <TierHeading count={partners.length}>Partnerzy</TierHeading>
+      {intro == null ? null : (
+        <Reveal>
+          <p className="text-muted-foreground mt-6 max-w-3xl text-base leading-relaxed text-pretty sm:text-lg lg:mt-8">
+            {intro}
+          </p>
+        </Reveal>
+      )}
       <ul className={SHEET}>
         {partners.map((partner, index) => (
           <LogoDecal

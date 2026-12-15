@@ -11,13 +11,20 @@ import { getRecruitmentDeadline } from "@/lib/api/recruitment-page";
 import { getRovers } from "@/lib/api/rovers";
 import { getStats } from "@/lib/api/stats";
 import { cleanText } from "@/lib/api/text";
+import { metaDescription } from "@/lib/metadata";
 import { isRecruitmentOpen } from "@/lib/recruitment-deadline";
 
-export const metadata: Metadata = {
-  title: "KN SCORPIO | Łazik marsjański Politechniki Wrocławskiej",
-  description:
-    "Koło Naukowe Pojazdów Niekonwencjonalnych Scorpio (dawniej OFF-ROAD) projektuje i buduje łaziki marsjańskie na Politechnice Wrocławskiej od 2006 roku.",
-};
+// Description from the CMS intro, so the copy is written once.
+export async function generateMetadata(): Promise<Metadata> {
+  const general = await getGeneralInfo();
+  return {
+    title: "KN SCORPIO | Łazik marsjański Politechniki Wrocławskiej",
+    description: metaDescription(
+      general.description,
+      "Koło Naukowe Scorpio projektuje i buduje łaziki marsjańskie na Politechnice Wrocławskiej.",
+    ),
+  };
+}
 
 // Re-render at most every 5 minutes, so CMS edits (and a CMS that was down at build time) show up without a redeploy.
 export const revalidate = 300;

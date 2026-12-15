@@ -13,6 +13,10 @@ export interface General {
   social_ig: string;
   social_ln: string;
   social_yt: string;
+  /** Year the club was founded; drives the automatic "lat działania" stat. */
+  founded_year: number | null;
+  /** Short description of the club: footer and the home page meta description. */
+  description: string | null;
 }
 
 const GENERAL_INFO_FALLBACK: General = {
@@ -25,27 +29,19 @@ const GENERAL_INFO_FALLBACK: General = {
   social_ig: "",
   social_ln: "",
   social_yt: "",
+  founded_year: null,
+  description: null,
 };
 
 export async function getGeneralInfo(): Promise<General> {
   return directusQuery(
     "general",
     async () => {
-      return (await directus.request(
-        readSingleton("general", {
-          fields: [
-            "id",
-            "location_department",
-            "location_street",
-            "location_city",
-            "contact_email",
-            "social_fb",
-            "social_ig",
-            "social_ln",
-            "social_yt",
-          ],
-        }),
-      )) as General;
+      const general = (await directus.request(
+        // "*" so a CMS without the newer fields (founded_year, description) still answers.
+        readSingleton("general", { fields: ["*"] }),
+      )) as Partial<General>;
+      return { ...GENERAL_INFO_FALLBACK, ...general };
     },
     GENERAL_INFO_FALLBACK,
     { critical: false },

@@ -11,54 +11,18 @@ Website of Koło Naukowe Scorpio, the Wrocław University of Science and Technol
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 22.18+
 - pnpm (via Corepack)
-- Directus CMS dependencies in the `cms/` folder
+- Docker (for the local CMS)
 
 ## Run the project
-
-### 1) Install dependencies
 
 ```bash
 git clone git@github.com:Solvro/web-kn-scorpio.git
 cd web-kn-scorpio
 corepack enable
 pnpm install
-```
-
-### 2) Start Directus CMS
-
-```bash
-cd cms
-cp .env.example .env
-pnpm install
 pnpm dev
-```
-
-Directus runs at http://localhost:8055.
-
-### 3) Start the website
-
-In a second terminal:
-
-```bash
-cd /path/to/web-kn-scorpio
-cp .env.example .env
-pnpm dev
-```
-
-The app runs at http://localhost:3000.
-
-### Environment notes
-
-- The website reads the CMS URL from `NEXT_PUBLIC_DIRECTUS_URL` in the root `.env` file.
-- Default value is `http://localhost:8055` when the variable is not set.
-- The CMS server config is stored in `cms/.env` and should include:
-
-```env
-PUBLIC_URL="http://localhost:8055"
-CORS_ENABLED="true"
-CORS_ORIGIN="true"
 ```
 
 ## Contributing

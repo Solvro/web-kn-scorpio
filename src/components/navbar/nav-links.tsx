@@ -41,6 +41,7 @@ const MOBILE_LINKS_BEFORE_PROJECTS = [
 const MOBILE_LINKS_AFTER_PROJECTS = [
   { href: "/partners", label: "Partnerzy" },
   { href: "/successes", label: "Sukcesy" },
+  { href: "/about", label: "O nas" },
   { href: "/contact", label: "Kontakt" },
 ] as const;
 
@@ -160,6 +161,21 @@ export function NavLinks({
             render={
               <Link href="/successes" passHref>
                 Sukcesy
+              </Link>
+            }
+          />
+        </NavigationMenuItem>
+
+        <NavigationMenuItem>
+          <NavigationMenuLink
+            className={cn(
+              navigationMenuTriggerStyle(),
+              isActive("/about") && activeLinkStyles,
+            )}
+            active={isActive("/about")}
+            render={
+              <Link href="/about" passHref>
+                O nas
               </Link>
             }
           />

@@ -83,7 +83,8 @@ function CollageImage({
           src={item.image.src}
           alt={item.image.alt}
           fill
-          priority={index === 0}
+          preload={index === 0}
+          fetchPriority={index === 0 ? "high" : undefined}
           sizes="(min-width: 1024px) 40vw, 90vw"
           className="object-cover"
         />

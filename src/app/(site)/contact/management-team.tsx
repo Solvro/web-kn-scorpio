@@ -7,14 +7,16 @@ import {
   UserIcon,
   UsersIcon,
 } from "lucide-react";
-import Image from "next/image";
 
 import { FadeIn } from "@/app/(site)/contact/motion";
 import { SectionHeading } from "@/app/(site)/contact/section-heading";
+import { CmsImage } from "@/components/cms-image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { getAcademicAdvisors } from "@/lib/api/academic-advisors";
-import { getManagementTeam } from "@/lib/api/management-team";
+import { getContactPeople } from "@/lib/api/team";
+
+/** Avatars render in a fixed size-48 (12rem = 192px) circle. */
+const AVATAR_SIZES = "192px";
 
 const CARD_HOVER =
   "h-full transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -60,118 +62,131 @@ function ContactAction({
 }
 
 export async function ManagementTeam() {
-  const managementTeam = await getManagementTeam();
-  const academicAdvisors = await getAcademicAdvisors();
-
-  if (managementTeam.length === 0 || academicAdvisors.length === 0) {
-    return null;
-  }
+  // Both lists come from the team members (groups "management" and "advisor").
+  const [managementTeam, academicAdvisors] = await Promise.all([
+    getContactPeople("management"),
+    getContactPeople("advisor"),
+  ]);
 
   return (
     <>
-      <section id="zarzad" className="mt-24 scroll-mt-24">
-        <SectionHeading
-          icon={UsersIcon}
-          title="Zarząd Koła"
-          description="Osoby odpowiedzialne za kierowanie pracami zespołu i reprezentację projektu."
-        />
+      {managementTeam.length === 0 ? null : (
+        <section id="zarzad" className="mt-24 scroll-mt-24">
+          <SectionHeading
+            icon={UsersIcon}
+            title="Zarząd Koła"
+            description="Osoby odpowiedzialne za kierowanie pracami zespołu i reprezentację projektu."
+          />
 
-        <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-4">
-          {managementTeam.map((member, index) => (
-            <FadeIn key={member.name} delay={stagger(index)} className="h-full">
-              <Card className={CARD_HOVER}>
-                <CardContent className="flex flex-col items-center justify-center">
-                  <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
-                    {member.avatar ? (
-                      <Image
-                        src={member.avatar}
-                        alt={member.name}
-                        className="object-cover"
-                        fill
-                        unoptimized
+          <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-4">
+            {managementTeam.map((member, index) => (
+              <FadeIn key={member.id} delay={stagger(index)} className="h-full">
+                <Card className={CARD_HOVER}>
+                  <CardContent className="flex flex-col items-center justify-center">
+                    <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
+                      {member.avatar == null ? (
+                        <UserIcon className="text-muted-foreground/50 size-20" />
+                      ) : (
+                        <CmsImage
+                          src={member.avatar}
+                          alt={member.name}
+                          className="object-cover"
+                          fill
+                          sizes={AVATAR_SIZES}
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-col items-center justify-center">
+                      {member.role == null ? null : (
+                        <Badge variant="outline-sm">{member.role}</Badge>
+                      )}
+                      <p className="text-foreground my-2 truncate text-center text-base font-bold">
+                        {member.name}
+                      </p>
+                    </div>
+                  </CardContent>
+                  {member.phone == null ? null : (
+                    <CardFooter className="justify-center border-t">
+                      <PhoneIcon className="text-primary size-4" />
+                      {member.phone}
+                    </CardFooter>
+                  )}
+                </Card>
+              </FadeIn>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {academicAdvisors.length === 0 ? null : (
+        <section id="opiekunowie" className="mt-24 scroll-mt-24">
+          <SectionHeading
+            icon={GraduationCapIcon}
+            title="Opiekunowie Projektu"
+            description="Kadra akademicka Politechniki Wrocławskiej wspierająca rozwój naukowy i techniczny SCORPIO."
+          />
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {academicAdvisors.map((advisor, index) => (
+              <FadeIn
+                key={advisor.id}
+                delay={stagger(index)}
+                className="h-full"
+              >
+                <Card className={CARD_HOVER}>
+                  <CardContent className="flex flex-col items-center justify-center">
+                    <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
+                      {advisor.avatar == null ? (
+                        <UserIcon className="text-muted-foreground/50 size-20" />
+                      ) : (
+                        <CmsImage
+                          src={advisor.avatar}
+                          alt={advisor.name}
+                          fill
+                          className="object-cover"
+                          sizes={AVATAR_SIZES}
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-col items-center justify-center">
+                      <p className="text-foreground my-2 truncate text-center text-base font-bold">
+                        {advisor.name}
+                      </p>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="justify-center gap-3 border-t">
+                    {advisor.email == null ? null : (
+                      <ContactAction
+                        href={`mailto:${advisor.email}`}
+                        label="Wyślij e-mail"
+                        detail={advisor.email}
+                        icon={MailIcon}
                       />
-                    ) : (
-                      <UserIcon className="text-muted-foreground/50 size-20" />
                     )}
-                  </div>
-                  <div className="flex flex-col items-center justify-center">
-                    <Badge variant="outline-sm">{member.role}</Badge>
-                    <p className="text-foreground my-2 truncate text-center text-base font-bold">
-                      {member.name}
-                    </p>
-                  </div>
-                </CardContent>
-                <CardFooter className="justify-center border-t">
-                  <PhoneIcon className="text-primary size-4" />
-                  {member.phone}
-                </CardFooter>
-              </Card>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
-
-      <section id="opiekunowie" className="mt-24 scroll-mt-24">
-        <SectionHeading
-          icon={GraduationCapIcon}
-          title="Opiekunowie Projektu"
-          description="Kadra akademicka Politechniki Wrocławskiej wspierająca rozwój naukowy i techniczny SCORPIO."
-        />
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {academicAdvisors.map((advisor, index) => (
-            <FadeIn
-              key={advisor.name}
-              delay={stagger(index)}
-              className="h-full"
-            >
-              <Card className={CARD_HOVER}>
-                <CardContent className="flex flex-col items-center justify-center">
-                  <div className="border-border/80 bg-muted relative my-2 flex size-48 shrink-0 items-center justify-center overflow-hidden rounded-full border">
-                    {advisor.avatar ? (
-                      <Image
-                        src={advisor.avatar}
-                        alt={advisor.name}
-                        fill
-                        className="object-cover"
-                        unoptimized
+                    {advisor.phone == null ? null : (
+                      <ContactAction
+                        href={`tel:${advisor.phone}`}
+                        label="Zadzwoń"
+                        detail={advisor.phone}
+                        icon={PhoneIcon}
                       />
-                    ) : (
-                      <UserIcon className="text-muted-foreground/50 size-20" />
                     )}
-                  </div>
-                  <div className="flex flex-col items-center justify-center">
-                    <p className="text-foreground my-2 truncate text-center text-base font-bold">
-                      {advisor.name}
-                    </p>
-                  </div>
-                </CardContent>
-                <CardFooter className="justify-center gap-3 border-t">
-                  <ContactAction
-                    href={`mailto:${advisor.email}`}
-                    label="Wyślij e-mail"
-                    detail={advisor.email}
-                    icon={MailIcon}
-                  />
-                  <ContactAction
-                    href={`tel:${advisor.phone}`}
-                    label="Zadzwoń"
-                    detail={advisor.phone}
-                    icon={PhoneIcon}
-                  />
-                  <ContactAction
-                    href={withProtocol(advisor.web)}
-                    label="Otwórz stronę"
-                    detail={advisor.web}
-                    icon={GlobeIcon}
-                    external
-                  />
-                </CardFooter>
-              </Card>
-            </FadeIn>
-          ))}
-        </div>
-      </section>
+                    {advisor.web == null ? null : (
+                      <ContactAction
+                        href={withProtocol(advisor.web)}
+                        label="Otwórz stronę"
+                        detail={advisor.web}
+                        icon={GlobeIcon}
+                        external
+                      />
+                    )}
+                  </CardFooter>
+                </Card>
+              </FadeIn>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

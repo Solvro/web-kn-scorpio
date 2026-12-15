@@ -60,7 +60,7 @@ function toNewsItem(record: NewsRecord): NewsItem {
       record.category != null && isNewsCategory(record.category)
         ? record.category
         : null,
-    image: toCmsImage(record.image, cleanText(record.image_alt) ?? ""),
+    image: toCmsImage(record.image, record.image_alt),
   };
 }
 

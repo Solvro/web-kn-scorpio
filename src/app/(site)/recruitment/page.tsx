@@ -4,15 +4,22 @@ import { getDivisions } from "@/lib/api/divisions";
 import { getRecruitmentBenefits } from "@/lib/api/recruitment-benefits";
 import { getRecruitmentPage } from "@/lib/api/recruitment-page";
 import { getRecruitmentSteps } from "@/lib/api/recruitment-steps";
+import { metaDescription } from "@/lib/metadata";
 import { isRecruitmentOpen } from "@/lib/recruitment-deadline";
 
 import { RecruitmentPageClient } from "./client";
 
-export const metadata: Metadata = {
-  title: "Rekrutacja | KN SCORPIO",
-  description:
-    "Dołącz do Koła Naukowego SCORPIO na Politechnice Wrocławskiej. Szukamy pasjonatów do działów Konstrukcji, Elektroniki, Software, Science i Marketingu.",
-};
+// Description from the CMS intro, so the copy is written once.
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getRecruitmentPage();
+  return {
+    title: "Rekrutacja | KN SCORPIO",
+    description: metaDescription(
+      page?.hero.subtitle,
+      "Dołącz do Koła Naukowego Scorpio na Politechnice Wrocławskiej i zbuduj z nami kolejny łazik marsjański.",
+    ),
+  };
+}
 
 // Re-render at most every 5 minutes, so the deadline and CMS edits stay current.
 export const revalidate = 300;

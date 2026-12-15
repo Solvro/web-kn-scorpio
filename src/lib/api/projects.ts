@@ -72,7 +72,7 @@ export async function getProjects(): Promise<Project[]> {
           tagline: cleanText(record.tagline) ?? "",
           description,
           paragraphs: details.length > 0 ? details : toParagraphs(description),
-          image: toCmsImage(record.image, record.image_alt ?? record.name),
+          image: toCmsImage(record.image, record.image_alt, record.name),
           imageFit: record.image_fit === "contain" ? "contain" : "cover",
           linkUrl: cleanText(record.link_url),
           linkLabel: cleanText(record.link_label),

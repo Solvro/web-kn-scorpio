@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 
 import { getProjectsPage } from "@/lib/api/projects-page";
 import { getRovers } from "@/lib/api/rovers";
+import { metaDescription } from "@/lib/metadata";
 
 import { ArchiveClient } from "./client";
 
-export const metadata: Metadata = {
-  title: "Archiwum łazików",
-  description:
-    "Starsze generacje łazików marsjańskich Koła Naukowego Off-Road SCORPIO: od Scorpio 1 z 2011 roku po Scorpio N.",
-};
+// Description from the CMS intro, so the copy is written once.
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getProjectsPage();
+  return {
+    title: "Archiwum łazików",
+    description: metaDescription(
+      page?.archivePage.intro,
+      "Starsze generacje łazików marsjańskich Koła Naukowego Scorpio.",
+    ),
+  };
+}
 
 // Static, re-rendered at most every 5 minutes so CMS edits show up without a redeploy.
 export const revalidate = 300;

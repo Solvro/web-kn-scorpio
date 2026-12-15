@@ -1,10 +1,10 @@
-import { cn } from "cn";
 import Image from "next/image";
 
 import { HighlightedText } from "@/components/highlighted-text";
 import { Reveal } from "@/components/reveal";
 import type { RecruitmentBenefit } from "@/lib/api/recruitment-benefits";
 import { cmsImageLoader } from "@/lib/cms-image";
+import { cn } from "@/lib/utils";
 
 // The first benefit takes the large tile.
 const BENEFIT_TILES = [

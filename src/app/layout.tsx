@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 
 import { BackendStatusBanner } from "@/components/backend-status-banner";
-import { QueryProvider } from "@/lib/query-client";
 
 import "./globals.css";
 
@@ -29,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="pl" className="overscroll-y-none">
       <body className={`${space_grotesk.variable} font-sans antialiased`}>
-        <QueryProvider>{children}</QueryProvider>
+        {children}
         <BackendStatusBanner />
       </body>
     </html>

@@ -1,5 +1,6 @@
 import { readItems, readSingleton } from "@directus/sdk";
 
+import { getGeneralInfo } from "@/lib/api/general";
 import { cleanText } from "@/lib/api/text";
 import { fileFields, toCmsImage } from "@/lib/cms-image";
 import type { CmsFile, CmsImage } from "@/lib/cms-image";
@@ -80,6 +81,7 @@ interface PartnersPageRecord {
   intro: string | null;
   hero_image: CmsFile | null;
   hero_image_alt: string | null;
+  partners_intro: string | null;
   pitch_title: string | null;
   pitch_text: string | null;
   offer_file: {
@@ -92,6 +94,8 @@ interface PartnersPageRecord {
 
 export interface PartnersPageContent {
   hero: { title: string; intro: string | null; image: CmsImage | null };
+  /** Short paragraph under the "Partnerzy" heading, before the logos. */
+  partnersIntro: string | null;
   pitch: { title: string | null; text: string | null };
   /** Download link of the cooperation offer, with its size for the label. */
   offer: { url: string; sizeLabel: string | null } | null;
@@ -114,17 +118,20 @@ export async function getPartnersPage(): Promise<PartnersPageContent | null> {
   return directusQuery(
     "partners_page",
     async () => {
-      const page = (await directus.request(
-        readSingleton("partners_page", {
-          fields: [
-            "*",
-            ...fileFields("hero_image"),
-            "offer_file.id",
-            "offer_file.filesize",
-            "offer_file.type",
-          ],
-        }),
-      )) as PartnersPageRecord | null;
+      const [page, general] = await Promise.all([
+        directus.request(
+          readSingleton("partners_page", {
+            fields: [
+              "*",
+              ...fileFields("hero_image"),
+              "offer_file.id",
+              "offer_file.filesize",
+              "offer_file.type",
+            ],
+          }),
+        ) as Promise<PartnersPageRecord | null>,
+        getGeneralInfo(),
+      ]);
       const heroTitle = cleanText(page?.hero_title);
       if (page == null || heroTitle == null) {
         return null;
@@ -135,6 +142,7 @@ export async function getPartnersPage(): Promise<PartnersPageContent | null> {
           intro: cleanText(page.intro),
           image: toCmsImage(page.hero_image, cleanText(page.hero_image_alt)),
         },
+        partnersIntro: cleanText(page.partners_intro),
         pitch: {
           title: cleanText(page.pitch_title),
           text: cleanText(page.pitch_text),
@@ -146,7 +154,9 @@ export async function getPartnersPage(): Promise<PartnersPageContent | null> {
                 url: `${directusUrl}/assets/${page.offer_file.id}?download`,
                 sizeLabel: offerSizeLabel(page.offer_file),
               },
-        contactEmail: cleanText(page.contact_email),
+        // Empty in the CMS = the club's main address from the general settings.
+        contactEmail:
+          cleanText(page.contact_email) ?? cleanText(general.contact_email),
       };
     },
     null,

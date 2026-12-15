@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 const HEADERS = { "Cache-Control": "no-store" };
 
 export async function GET() {
-  const base = process.env.CMS_URL;
+  const base = process.env.CMS_URL?.replace(/\/+$/, "");
   if (base == null || base === "") {
     return NextResponse.json({ ok: false }, { status: 503, headers: HEADERS });
   }

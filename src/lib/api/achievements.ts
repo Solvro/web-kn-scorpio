@@ -79,7 +79,7 @@ export async function getAchievements(): Promise<Achievement[]> {
           category: cleanText(record.category),
           featured: record.featured === true,
           story: cleanText(record.story),
-          image: toCmsImage(record.image, cleanText(record.image_alt) ?? ""),
+          image: toCmsImage(record.image, record.image_alt),
           imageIsCutout: record.image?.type === "image/png",
         });
       }

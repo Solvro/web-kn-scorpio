@@ -35,7 +35,10 @@ export interface Division {
   image: CmsImage | null;
 }
 
-export async function getDivisions(): Promise<Division[]> {
+/** Pass `{ critical: false }` where the list is optional (e.g. the footer). */
+export async function getDivisions(
+  options: { critical?: boolean } = {},
+): Promise<Division[]> {
   return directusQuery(
     "divisions",
     async () => {
@@ -75,5 +78,6 @@ export async function getDivisions(): Promise<Division[]> {
       }));
     },
     [],
+    options,
   );
 }

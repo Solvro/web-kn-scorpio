@@ -2,6 +2,7 @@
 
 import {
   FacebookLogoIcon,
+  HeartIcon,
   InstagramLogoIcon,
   LinkedinLogoIcon,
   YoutubeLogoIcon,
@@ -22,11 +23,21 @@ interface FooterClientProps {
   /** Hide links to /recruitment when that page would render nothing. */
   recruitmentAvailable: boolean;
   generalInfo: General;
+  /** Division names from the CMS, for the "join us" blurb. */
+  divisionNames: string[];
+}
+
+/** "A, B oraz C" */
+function joinPolish(items: string[]): string {
+  return items.length <= 1
+    ? items.join("")
+    : `${items.slice(0, -1).join(", ")} oraz ${items.at(-1) ?? ""}`;
 }
 
 export function FooterClient({
   generalInfo,
   recruitmentAvailable,
+  divisionNames,
 }: FooterClientProps) {
   return (
     <footer className="border-primary bg-background text-foreground relative border-t-2">
@@ -34,12 +45,18 @@ export function FooterClient({
         <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
           <div className="max-w-md space-y-4">
             <Logo />
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              Koło Naukowe SCORPIO to grupa pasjonatów projektujących i
-              budujących zaawansowane łaziki marsjańskie. Tworzymy przestrzeń, w
-              której studenci rozwijają swoje umiejętności inżynieryjne i
-              technologiczne.
-            </p>
+            {(generalInfo.description ?? "") === "" ? null : (
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {generalInfo.description}
+              </p>
+            )}
+            <Link
+              href="/about"
+              className="text-primary group inline-flex items-center gap-1.5 text-sm font-medium"
+            >
+              Poznaj nas bliżej
+              <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
           <div className="flex flex-col gap-10 sm:flex-row sm:gap-16 lg:gap-24">
@@ -50,17 +67,15 @@ export function FooterClient({
                   Chcesz z nami budować łaziki?
                 </h3>
               </div>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                Poszukujemy pasjonatów do działów:{" "}
-                <strong className="text-foreground font-semibold">
-                  Mechanicznego, Elektroniki, Software
-                </strong>{" "}
-                oraz{" "}
-                <strong className="text-foreground font-semibold">
-                  Marketing & PR
-                </strong>
-                .
-              </p>
+              {divisionNames.length === 0 ? null : (
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Poszukujemy pasjonatów do działów:{" "}
+                  <strong className="text-foreground font-semibold">
+                    {joinPolish(divisionNames)}
+                  </strong>
+                  .
+                </p>
+              )}
               {recruitmentAvailable ? (
                 <div className="pt-1">
                   <Button
@@ -146,7 +161,13 @@ export function FooterClient({
             zastrzeżone.
           </p>
           <p>
-            Made with ❤️ by{" "}
+            Made with{" "}
+            <HeartIcon
+              weight="fill"
+              aria-label="love"
+              className="text-primary inline size-3.5 align-[-0.125em]"
+            />{" "}
+            by{" "}
             <Link
               href="https://solvro.pwr.edu.pl/"
               className="text-primary font-bold hover:underline"

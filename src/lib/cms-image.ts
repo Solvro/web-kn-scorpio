@@ -1,16 +1,24 @@
 import type { ImageLoaderProps } from "next/image";
 
+import { cleanText } from "@/lib/api/text";
 import { directusUrl } from "@/lib/directus-url";
 
 /** File fields to request from Directus for any image field. */
 export function fileFields(field: string) {
-  return [`${field}.id`, `${field}.width`, `${field}.height`];
+  return [
+    `${field}.id`,
+    `${field}.width`,
+    `${field}.height`,
+    `${field}.description`,
+  ];
 }
 
 export interface CmsFile {
   id: string;
   width: number | null;
   height: number | null;
+  /** The file's own description in the Directus library: the default alt text wherever it is used. */
+  description?: string | null;
 }
 
 export interface CmsImage {
@@ -20,9 +28,14 @@ export interface CmsImage {
   alt: string;
 }
 
+/**
+ * Alt text, in order: the alt typed where the image is used (an override), the file's
+ * description in the library, then `fallbackAlt`.
+ */
 export function toCmsImage(
   file: CmsFile | null | undefined,
   alt: string | null | undefined,
+  fallbackAlt?: string | null,
 ): CmsImage | null {
   if (file == null) {
     return null;
@@ -31,7 +44,11 @@ export function toCmsImage(
     src: `${directusUrl}/assets/${file.id}`,
     width: file.width ?? 1600,
     height: file.height ?? 1067,
-    alt: alt ?? "",
+    alt:
+      cleanText(alt) ??
+      cleanText(file.description) ??
+      cleanText(fallbackAlt) ??
+      "",
   };
 }
 
